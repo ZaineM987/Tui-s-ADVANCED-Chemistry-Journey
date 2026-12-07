@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tūī's Advanced Chemistry Journey (NZQCF Levels 8–9)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f6f7f9;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            color: #0f172a;
+        }
+        .heading-serif, h1, h2, h3 {
+            font-family: 'Lora', Georgia, serif;
+            font-weight: 700 !important;
+            font-synthesis: none;
+            line-height: 1.25;
+        }
+        .monograph-grid {
+            background-color: #f6f7f9;
+            background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+            background-image:
+                linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+                radial-gradient(circle at 16% 14%, rgba(13, 148, 136, 0.08), transparent 52%),
+                radial-gradient(circle at 86% 84%, rgba(15, 23, 42, 0.04), transparent 50%);
+            z-index: 0;
+        }
+        .monograph-halo {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(13, 148, 136, 0.065), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .chem-drift {
+            position: absolute;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.09em;
+            color: rgba(15, 23, 42, 0.13);
+            white-space: nowrap;
+            pointer-events: none;
+            animation: driftHorizontal 44s linear infinite;
+            z-index: 0;
+        }
+        @keyframes driftHorizontal {
+            0% { transform: translateX(-10%); opacity: 0.22; }
+            50% { transform: translateX(5%); opacity: 0.42; }
+            100% { transform: translateX(-10%); opacity: 0.22; }
+        }
+        .animate-composed {
+            animation: composedFloat 5.2s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        @keyframes composedFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-lock-in { animation: lockIn 0.72s ease-out forwards; }
+        @keyframes lockIn {
+            0% { transform: scale(1); filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.18)); }
+            45% { transform: translateY(-4px) scale(1.035); filter: drop-shadow(0 10px 20px rgba(13, 148, 136, 0.4)); }
+            100% { transform: translateY(0px) scale(1.01); filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.22)); }
+        }
+        .monograph-emblem-ring {
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(13, 148, 136, 0.18);
+            transition: transform 0.2s ease, box-shadow 0.25s ease;
+        }
+        .monograph-emblem-ring:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(13, 148, 136, 0.16), 0 0 0 1px rgba(13, 148, 136, 0.35);
+        }
+        .game-btn {
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+            touch-action: pan-y;
+        }
+        .game-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 14px rgba(15, 23, 42, 0.12);
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(1px) !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1) !important;
+        }
+        .level-locked { filter: grayscale(92%) opacity(0.58); pointer-events: none; }
+        .error-shake { animation: shake 0.34s cubic-bezier(.36, .07, .19, .97) both; }
+        @keyframes shake {
+            15%, 85% { transform: translate3d(-2px, 0, 0); }
+            30%, 70% { transform: translate3d(3px, 0, 0); }
+            45%, 55% { transform: translate3d(-4px, 0, 0); }
+        }
+        .screen-container { transition: transform 0.44s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.34s ease-in-out; }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            animation: pop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            z-index: 120;
+            font-weight: 700;
+        }
+        @keyframes pop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.92; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(var(--rot)); opacity: 0; }
+        }
+        .marker-mastered { color: #d97706; opacity: 1; transform: scale(1.08); transition: all 0.26s ease; }
+        .marker-active { color: #0d9488; opacity: 1; transform: scale(1.1); transition: all 0.26s ease; }
+        .marker-empty { color: #94a3b8; opacity: 0.42; transform: scale(0.88); transition: all 0.26s ease; }
+        .scroll-area {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y !important;
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: 100%;
+        }
+        .scroll-area * { touch-action: pan-y; }
+        .scroll-area::-webkit-scrollbar { width: 7px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.05); border-radius: 8px; }
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: rgba(15, 23, 42, 0.28);
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+        .tts-active {
+            box-shadow: inset 0 0 0 2px rgba(13, 148, 136, 0.72), 0 0 0 3px rgba(13, 148, 136, 0.22) !important;
+            border-color: #0d9488 !important;
+        }
+        .vignette-card { position: relative; }
+        .vignette-card::after {
+            content: '';
+            position: absolute;
+            bottom: -11px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 11px 11px 0;
+            border-style: solid;
+            border-color: #ffffff transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 1;
+        }
+        .vignette-card::before {
+            content: '';
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 13px 13px 0;
+            border-style: solid;
+            border-color: #0f766e transparent transparent transparent;
+            display: block;
+            width: 0;
+            z-index: 0;
+        }
+        #level-visual .visual-glyph { font-size: 2.3rem; line-height: 1; }
+        @media (min-width: 640px) { #level-visual .visual-glyph { font-size: 3.25rem; } }
+    </style>
+</head>
+<body>
+    <!-- Tūī Monograph Architectural Canvas -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden monograph-grid">
+        <div class="monograph-halo"></div>
+        <div class="chem-drift top-[14%] left-[4%]" style="animation-duration: 44s;">
+            ΔG° = ΔH° − TΔS° = −RT ln K :: μᵢ = μᵢ° + RT ln(γᵢxᵢ) // ∂(ΔG°/T)/∂T = −ΔH°/T²
+        </div>
+        <div class="chem-drift top-[49%] left-[10%]" style="animation-duration: 50s; animation-delay: -14s;">
+            k = (k_BT/h) exp(−ΔG‡/RT) :: DLVO_STABILITY // CO₃²⁻ + H₃O⁺ ⇌ HCO₃⁻ + H₂O
+        </div>
+        <div class="chem-drift bottom-[18%] left-[6%]" style="animation-duration: 46s; animation-delay: -8s;">
+            HE_TOHU_PAERUA // TE_TIRITI_O_WAITANGI :: MĀTAURANGA_MĀORI // NZQCF_L8–9
+        </div>
+        <svg viewBox="0 0 180 180" class="absolute -bottom-3 -left-3 w-36 h-36 sm:w-48 sm:h-48 text-slate-900/[0.05]" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+            <polygon points="40,165 72,146 72,110 40,91 8,110 8,146"/>
+            <polygon points="104,165 136,146 136,110 104,91 72,110 72,146"/>
+            <polygon points="72,110 104,91 104,55 72,36 40,55 40,91"/>
+            <circle cx="72" cy="73" r="16" stroke-dasharray="3 3"/>
+        </svg>
+        <svg viewBox="0 0 180 180" class="absolute -bottom-3 -right-3 w-36 h-36 sm:w-48 sm:h-48 text-teal-900/[0.06]" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+            <circle cx="140" cy="140" r="68"/>
+            <circle cx="140" cy="140" r="46" stroke-dasharray="4 4"/>
+            <circle cx="140" cy="140" r="24"/>
+            <line x1="72" y1="140" x2="176" y2="140"/>
+            <line x1="140" y1="72" x2="140" y2="176"/>
+        </svg>
+        <div class="absolute bottom-0 w-full h-1/5 bg-gradient-to-t from-slate-900/[0.035] via-teal-800/[0.02] to-transparent"></div>
+    </div>
+
+    <!-- Solid-Fill Companion Templates (Zero internal <defs> IDs; Tūī & Seminar 7 Kererū dynamically gradient-scoped) -->
+    <template id="svg-kekeno"><svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-28 sm:h-28 drop-shadow-md" aria-label="Kekeno emblem"><path d="M10,85 C30,95 70,95 80,70 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 10,70 10,85 Z" fill="#334155"/><path d="M40,70 C50,85 70,80 60,65 Z" fill="#1e293b"/><circle cx="65" cy="35" r="3" fill="#0f172a"/><circle cx="66" cy="34" r="1" fill="#fff"/><circle cx="80" cy="32" r="3.8" fill="#0f172a"/><path d="M82,35 L94,39 M82,38 L92,44" stroke="#1e293b" stroke-width="1.4" stroke-linecap="round"/></svg></template>
+    <template id="svg-kiwi"><svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-28 sm:h-28 drop-shadow-md" aria-label="Kiwi emblem"><path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#b45309" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="50" cy="55" rx="35" ry="25" fill="#47342b"/><circle cx="25" cy="45" r="15" fill="#47342b"/><path d="M12,50 Q5,65 2,80" stroke="#d6b894" stroke-width="3.6" fill="none" stroke-linecap="round"/><circle cx="20" cy="42" r="2.4" fill="#0f172a"/><circle cx="21" cy="41" r="0.9" fill="#fff"/></svg></template>
+    <template id="svg-huntaway"><svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-28 sm:h-28 drop-shadow-md" aria-label="Huntaway emblem"><path d="M30,90 L30,50 C30,30 50,30 60,35 C75,40 85,50 85,70 L85,90 Z" fill="#1e293b"/><path d="M60,65 C75,65 85,75 85,90 L60,90 Z" fill="#b45309"/><circle cx="55" cy="40" r="3.8" fill="#b45309"/><path d="M75,55 C85,55 85,65 85,70 C75,70 70,65 75,55 Z" fill="#b45309"/><path d="M35,35 C25,45 25,60 35,55 Z" fill="#0f172a"/><circle cx="85" cy="55" r="2.8" fill="#0f172a"/><circle cx="65" cy="45" r="2.4" fill="#fff"/><circle cx="66" cy="45" r="1.4" fill="#0f172a"/></svg></template>
+    <template id="svg-kea"><svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-28 sm:h-28 drop-shadow-md" aria-label="Kea emblem"><path d="M40,80 L40,90 M55,80 L55,90" stroke="#334155" stroke-width="3.6" stroke-linecap="round"/><path d="M20,60 L5,85 L25,75 Z" fill="#3f5236"/><ellipse cx="45" cy="55" rx="25" ry="30" fill="#4f6342"/><path d="M40,55 C55,55 60,70 45,75 Z" fill="#c25914"/><circle cx="60" cy="35" r="18" fill="#4f6342"/><path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#334155"/><circle cx="65" cy="32" r="2.4" fill="#0f172a"/><circle cx="66" cy="31" r="0.9" fill="#fff"/><circle cx="55" cy="40" r="3.8" fill="#c25914" opacity="0.65"/></svg></template>
+    <template id="svg-whio"><svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-28 sm:h-28 drop-shadow-md" aria-label="Whio emblem"><ellipse cx="50" cy="60" rx="35" ry="25" fill="#475569"/><circle cx="75" cy="40" r="15" fill="#475569"/><path d="M70,55 Q80,80 40,85 Z" fill="#7c3a1d"/><path d="M85,35 Q98,40 88,45 Z" fill="#e2d9c8"/><circle cx="78" cy="35" r="2.4" fill="#0f172a"/><circle cx="79" cy="34" r="0.9" fill="#fff"/></svg></template>
+    <template id="svg-ruru"><svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-28 sm:h-28 drop-shadow-md" aria-label="Ruru emblem"><ellipse cx="50" cy="65" rx="30" ry="25" fill="#4a372d"/><circle cx="50" cy="35" r="22" fill="#3a281e"/><circle cx="40" cy="35" r="8" fill="#d97706"/><circle cx="60" cy="35" r="8" fill="#d97706"/><circle cx="40" cy="35" r="3" fill="#0f172a"/><circle cx="60" cy="35" r="3" fill="#0f172a"/><circle cx="41" cy="34" r="1" fill="#fff"/><circle cx="61" cy="34" r="1" fill="#fff"/><path d="M45,45 L55,45 L50,55 Z" fill="#0f172a"/></svg></template>
+    <template id="svg-takahe"><svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-28 sm:h-28 drop-shadow-md" aria-label="Takahē emblem"><ellipse cx="45" cy="60" rx="35" ry="30" fill="#1e3a5f"/><ellipse cx="70" cy="40" rx="15" ry="18" fill="#1e3a5f"/><path d="M80,30 Q95,45 80,55 Z" fill="#b91c1c"/><circle cx="75" cy="35" r="2.4" fill="#0f172a"/><circle cx="76" cy="34" r="0.9" fill="#fff"/><path d="M35,80 L35,95 M55,80 L55,95" stroke="#b91c1c" stroke-width="3.6" stroke-linecap="round"/></svg></template>
+    <template id="svg-piwakawaka"><svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-28 sm:h-28 drop-shadow-md" aria-label="Pīwakawaka emblem"><path d="M40,55 C40,40 50,30 65,30 C75,30 80,40 75,55 C70,70 50,75 40,55 Z" fill="#6b4c35"/><path d="M60,35 C70,35 75,45 70,55 Z" fill="#3b281c"/><ellipse cx="55" cy="50" rx="15" ry="10" fill="#e6dcc8"/><path d="M75,45 L85,42 L78,50 Z" fill="#1e293b"/><circle cx="65" cy="40" r="2.8" fill="#0f172a"/><circle cx="66" cy="39" r="1" fill="#fff"/><path d="M45,55 C20,40 10,60 15,80 C30,70 45,75 55,65 Z" fill="#7c634d"/><path d="M15,80 C25,85 45,85 55,75" fill="none" stroke="#fff" stroke-width="2"/><path d="M50,70 L45,85 M55,70 L55,85" stroke="#334155" stroke-width="2"/></svg></template>
+
+    <!-- 6-Control Top-Right Toolbar (184px total on 320px; sm:w-12 sm:h-12 on desktop) -->
+    <div class="absolute top-2 sm:top-4 right-1.5 sm:right-4 z-[60] flex items-center gap-0.5 sm:gap-2 pointer-events-auto">
+        <button id="btn-speed" type="button" data-silent-click="true" class="game-btn bg-slate-900 hover:bg-slate-800 text-white rounded-full w-7 h-7 sm:w-auto sm:h-12 sm:px-3.5 flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-2 border-white shadow-sm whitespace-nowrap" title="Cycle Executive Speech Pacing (1.08× Normal → 0.96× Deliberate → 1.22× Rapid)" aria-label="Cycle executive speech pacing">
+            <span id="speed-icon">⚡</span><span id="speed-label" class="hidden sm:inline">1.08×</span>
+        </button>
+        <button id="btn-autoread" type="button" data-silent-click="true" aria-pressed="false" class="game-btn bg-slate-600 hover:bg-slate-700 text-white rounded-full w-7 h-7 sm:w-auto sm:h-12 sm:px-3.5 flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-2 border-white shadow-sm whitespace-nowrap" title="Auto-Read: Off (Default for NZQCF L8–9 — Tap to toggle On)" aria-label="Toggle Auto-Read">
+            <span id="autoread-icon">🔇</span><span id="autoread-label" class="hidden sm:inline">Auto: Off</span>
+        </button>
+        <button id="btn-educator" type="button" class="game-btn bg-amber-700 hover:bg-amber-800 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-lg border-2 border-white shadow-sm" title="Educator & Methodology Notes" aria-label="Educator and Methodology Notes">💡</button>
+        <button id="btn-music" type="button" data-silent-click="true" aria-pressed="false" class="game-btn bg-slate-700 opacity-85 hover:opacity-100 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-lg border-2 border-white shadow-sm" title="Toggle Ambient Focus Pulse (OFF • 86 BPM)" aria-label="Toggle Ambient Soundscape">🎵</button>
+        <button id="btn-sfx" type="button" data-silent-click="true" aria-pressed="true" class="game-btn bg-teal-700 hover:bg-teal-600 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-lg border-2 border-white shadow-sm ring-2 ring-teal-300/70" title="Toggle UI Feedback Chimes (ON)" aria-label="Toggle Feedback Chimes">🔔</button>
+        <button id="btn-speech" type="button" data-silent-click="true" class="game-btn bg-teal-600 hover:bg-teal-500 text-white rounded-full w-7 h-7 sm:w-12 sm:h-12 flex items-center justify-center text-xs sm:text-lg border-2 border-white shadow-sm" title="Read Active Vignette Aloud / Stop" aria-label="Read Active Vignette Aloud">🔊</button>
+    </div>
+
+    <!-- MAIN SEMINAR HUB SCREEN -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-14 sm:pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-md border-2 border-slate-200 mb-3.5 sm:mb-5 text-center max-w-3xl w-[94%] mx-auto z-10 shrink-0 relative overflow-hidden pointer-events-auto">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-slate-900 via-teal-700 to-amber-700"></div>
+            <div id="hub-badge" class="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4">
+                <div id="hub-tui-mini" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center"></div>
+                <div class="min-w-0 text-center sm:text-left">
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 mb-1">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 text-[11px] sm:text-xs font-bold border border-amber-300">Postgraduate • NZQCF Levels 8–9 / He Tohu Paerua</span>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-900 text-[11px] sm:text-xs font-bold border border-teal-200">Core 50 • 10 Seminars</span>
+                    </div>
+                    <h1 class="heading-serif pt-1.5 pb-0.5 text-xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-slate-900 via-teal-700 to-amber-700">
+                        Tūī's Advanced Chemistry Journey (NZQCF Levels 8–9)
+                    </h1>
+                    <p class="text-slate-600 text-xs sm:text-sm font-medium mt-1 leading-relaxed" id="hub-instruction">
+                        Kia ora, Postgraduate Researcher. Join Tūī to interrogate non-ideal thermodynamics, transition-state kinetics, interfacial colloids, coupled carbonate equilibria, and Te Tiriti o Waitangi environmental governance across Aotearoa.
+                    </p>
+                </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <span id="hub-progress-text" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold border border-slate-300">
+                    Progress: Seminar 1 of 10 Unlocked (0/50 Synthesised)
+                </span>
+                <button id="btn-qa-unlock" type="button" class="game-btn px-3 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold border-2 border-slate-300" title="Unlock all 10 postgraduate seminars for reviewer or QA preview">
+                    🔓 QA Unlock All
+                </button>
+            </div>
+        </div>
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 relative z-10 w-full max-w-4xl px-4 scroll-area flex-1 min-h-0 pb-28 sm:pb-12 pointer-events-auto"></div>
+    </div>
+
+    <!-- SEMINAR PLAY SCREEN (pt-24 clearance; top-left stack 114.8px max @ 320px => 21.2px gutter) -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-24 sm:pt-24 pointer-events-none">
+        <div class="absolute top-2 sm:top-4 left-1.5 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-2.5 pointer-events-auto max-w-[34%] sm:max-w-[44%]">
+            <button id="btn-back" type="button" class="game-btn bg-slate-900 hover:bg-slate-800 text-white rounded-full px-2 py-1 sm:px-4 sm:py-2 font-bold text-[10px] sm:text-sm border-2 border-white whitespace-nowrap shadow-sm">← Index</button>
+            <div id="level-progress" class="bg-white rounded-full px-1.5 sm:px-3 py-0.5 sm:py-1.5 flex items-center gap-0.5 sm:gap-1.5 shadow-sm border-2 border-slate-200 min-h-[22px] sm:min-h-[38px]" aria-label="Seminar mastery indicators"></div>
+        </div>
+
+        <div class="relative flex-1 min-h-0 flex flex-col items-center justify-start px-3 sm:px-8 pt-1 sm:pt-2 scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="flex flex-col items-center justify-center w-full relative shrink-0 max-w-3xl mx-auto">
+                <div id="instruction-box" role="button" tabindex="0" data-silent-click="true" class="vignette-card bg-white p-4 sm:p-6 rounded-2xl shadow-md border-2 border-teal-700/80 text-left w-full mb-5 sm:mb-6 transition-all duration-300 z-20 cursor-pointer focus:outline-none focus:ring-4 focus:ring-teal-600/25" title="Tap or press Enter to hear or stop case vignette narration">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[11px] sm:text-xs font-bold">
+                        <span id="concept-badge" class="bg-amber-50 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full"></span>
+                        <span id="level-q-counter" class="text-slate-500 uppercase tracking-wider"></span>
+                    </div>
+                    <p id="level-instruction" class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed"></p>
+                </div>
+
+                <div id="field-clue-banner" class="hidden w-full mb-4 rounded-2xl p-3.5 sm:p-5 text-left shadow-sm border-2 transition-all duration-300" aria-live="polite">
+                    <div class="flex items-start gap-2.5 sm:gap-3">
+                        <span id="feedback-icon" class="text-base sm:text-xl shrink-0 mt-0.5 font-bold">◈</span>
+                        <div class="flex-1 min-w-0">
+                            <div id="feedback-label" class="text-xs font-extrabold uppercase tracking-wider"></div>
+                            <p id="feedback-text" class="text-sm sm:text-[15px] font-medium leading-relaxed mt-1.5"></p>
+                        </div>
+                        <button id="btn-listen-feedback" type="button" data-silent-click="true" class="game-btn shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-300 flex items-center justify-center text-sm sm:text-base text-slate-800" title="Listen or stop critique/synthesis narration" aria-label="Listen to feedback">🔊</button>
+                    </div>
+                    <div id="feedback-action-row" class="hidden mt-3.5 pt-3 border-t border-teal-200 flex items-center justify-between gap-2">
+                        <span id="autoread-advance-hint" class="text-[11px] font-semibold text-teal-800"></span>
+                        <button id="btn-continue-question" type="button" class="game-btn bg-slate-900 hover:bg-teal-800 text-white font-bold text-sm sm:text-base px-5 py-2 rounded-full border-2 border-white shadow-sm">
+                            Continue →
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center gap-4 sm:gap-8 mb-4 sm:mb-5">
+                    <div id="level-character" class="z-10"></div>
+                    <div id="level-visual" class="bg-white p-3 sm:p-4 rounded-full border-2 border-teal-700/35 text-center flex items-center justify-center min-w-[76px] min-h-[76px] sm:min-w-[104px] sm:min-h-[104px] monograph-emblem-ring"></div>
+                </div>
+            </div>
+
+            <div id="level-options" class="flex flex-col w-full max-w-2xl gap-3 sm:gap-3.5 shrink-0 px-1"></div>
+
+            <!-- 45svh Mobile Scroll Cushion -->
+            <div class="w-full shrink-0 pointer-events-none h-[45svh] flex flex-col items-center justify-start pt-6">
+                <span class="text-[11px] sm:text-xs font-semibold tracking-wide text-slate-400/90 uppercase">↑ Scroll freely to centre Option C &amp; Continue → ↑</span>
+            </div>
+        </div>
+
+        <div id="loading-overlay" class="absolute inset-0 bg-slate-950/25 backdrop-blur-sm z-[55] hidden flex-col items-center justify-center transition-opacity duration-200 opacity-0 pointer-events-none">
+            <div class="text-3xl sm:text-4xl text-teal-700 animate-spin mb-3">◈</div>
+            <h3 id="loading-text" class="heading-serif text-base sm:text-xl text-slate-900 bg-white px-6 py-2.5 rounded-full shadow-lg border-2 border-teal-700/50 text-center max-w-[88%]">Loading Seminar Vignette…</h3>
+        </div>
+    </div>
+
+    <!-- SEMINAR COMPLETE MODAL -->
+    <div id="modal-success" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto p-4">
+        <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-2xl border-2 border-teal-700 text-center max-w-md w-full transform transition-transform duration-200 scale-95 relative overflow-hidden" id="success-box">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-slate-900 via-teal-700 to-amber-700"></div>
+            <div class="text-4xl text-amber-700 mb-3">◈</div>
+            <h2 class="heading-serif pt-1.5 pb-0.5 text-2xl sm:text-3xl text-slate-900 mb-2" id="success-title">Seminar Synthesised</h2>
+            <p class="text-sm sm:text-base font-medium text-slate-700 mb-6 leading-relaxed" id="success-msg">All five postgraduate chemistry vignettes in this seminar have been verified.</p>
+            <div class="flex flex-col gap-3">
+                <button id="btn-next-level" type="button" class="game-btn bg-slate-900 hover:bg-teal-800 text-white font-bold text-base py-3 px-6 rounded-full border-2 border-white w-full shadow-sm">Proceed to Next Seminar →</button>
+                <button id="btn-return-hub" type="button" class="game-btn bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm sm:text-base py-2.5 px-6 rounded-full border-2 border-slate-300 w-full">Return to Monograph Index</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FINALE MODAL -->
+    <div id="modal-finale" class="absolute inset-0 bg-slate-900/75 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto p-4">
+        <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-2xl border-2 border-amber-700 text-center max-w-md w-full transform transition-transform duration-200 scale-95 relative overflow-hidden" id="finale-box">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-slate-900 via-teal-700 to-amber-700"></div>
+            <div class="absolute inset-0 monograph-grid opacity-30 pointer-events-none"></div>
+            <div id="finale-tui-mount" class="relative z-10 flex justify-center mb-2 animate-composed"></div>
+            <h2 class="heading-serif pt-1.5 pb-0.5 text-2xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-slate-900 via-teal-700 to-amber-700 mb-2 relative z-10">
+                Me he korokoro tūī — Tino pai rawa atu
+            </h2>
+            <p class="text-sm sm:text-base font-medium text-slate-700 mb-6 relative z-10 leading-relaxed">
+                You completed all <strong>50 Postgraduate Chemistry Seminars (NZQCF Levels 8–9 / He Tohu Paerua)</strong>—synthesising non-ideal thermodynamics, kinetics, spectroscopy, coupled marine equilibria, and Te Tiriti o Waitangi stewardship.
+            </p>
+            <div class="flex flex-col gap-3 relative z-10">
+                <button id="btn-explore-map" type="button" class="game-btn bg-slate-900 hover:bg-teal-800 text-white font-bold text-base py-3 px-6 rounded-full border-2 border-white w-full shadow-sm">Return to Monograph Index (Retain Record)</button>
+                <button id="btn-restart" type="button" class="game-btn bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm sm:text-base py-2.5 px-6 rounded-full border-2 border-white w-full shadow-sm">Restart Journey &amp; Reset QA State</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDUCATOR & METHODOLOGY NOTES MODAL -->
+    <div id="modal-educator" class="absolute inset-0 bg-slate-900/65 flex items-center justify-center z-[80] hidden backdrop-blur-md pointer-events-auto p-3 sm:p-4">
+        <div class="bg-white p-5 sm:p-7 rounded-3xl shadow-2xl border-2 border-slate-800 max-w-2xl w-full transform transition-transform duration-200 scale-95 max-h-[88svh] scroll-area relative overflow-hidden" id="educator-box">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-slate-900 via-teal-700 to-amber-700"></div>
+            <button id="btn-close-educator-x" type="button" class="game-btn absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base border-2 border-slate-300 flex items-center justify-center" title="Close Educator & Methodology Notes" aria-label="Close Educator Notes">✕</button>
+
+            <h2 class="heading-serif pt-1.5 pb-0.5 pr-10 text-xl sm:text-2xl text-slate-900 mb-4 text-center">
+                Educator &amp; Methodology Notes: NZQCF L8–9, CLT &amp; Audio
+            </h2>
+
+            <!-- Pure English Equivalent Audio Panel -->
+            <div class="bg-slate-50 border-2 border-teal-700/30 rounded-2xl p-4 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h3 class="heading-serif text-base text-slate-900">🔊 Pure English Equivalent Single-Voice Audio</h3>
+                    <span id="active-voice-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-slate-800 border border-slate-300">
+                        Voice: Detecting…
+                    </span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 mb-3 leading-relaxed">
+                    Authentic precomposed Te Reo Māori orthography remains prominent on screen for cultural and scholarly literacy. Spoken narration uses one continuous Aotearoa-prioritised English voice translating every Te Reo Māori term—including <strong>Tūī</strong> and <strong>He Tohu Paerua</strong>—into natural English equivalents with full physical-analytical chemistry prosody.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                    <div>
+                        <label for="voice-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">Continuous English Voice</label>
+                        <select id="voice-select" class="w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-teal-700"></select>
+                    </div>
+                    <div>
+                        <label for="speed-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">Executive Academic Pacing</label>
+                        <select id="speed-select" class="w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-teal-700">
+                            <option value="1.08">Normal — 1.08× (200 ms pause • Default)</option>
+                            <option value="0.96">Deliberate — 0.96× (300 ms pause • Dense Critiques)</option>
+                            <option value="1.22">Rapid — 1.22× (150 ms pause • Executive Scan)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <button id="btn-autoread-modal-toggle" type="button" data-silent-click="true" aria-pressed="false" class="game-btn bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl border-2 border-white">
+                        🔇 Auto-Read: Off (Default)
+                    </button>
+                    <button id="btn-test-voice" type="button" data-silent-click="true" class="game-btn bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl border-2 border-white whitespace-nowrap">
+                        🔊 Test Read-Aloud
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-2">
+                    <strong>Transient Information &amp; Redundancy Rationale (Sweller, Ayres, &amp; Kalyuga, 2011):</strong> Defaulting Auto-Read to OFF protects expert reading autonomy across dense 41–50 word postgraduate vignettes while keeping 1-tap vignette, option, and critique narration instantly accessible.
+                </p>
+            </div>
+
+            <!-- NZQCF L8–9 Epistemic Architecture -->
+            <div class="text-slate-700 space-y-2 mb-5 text-xs sm:text-sm leading-relaxed">
+                <p>
+                    <strong>Tūī's Advanced Chemistry Journey (Core 50)</strong> aligns with <strong>NZQCF Levels 8–9</strong> (<em>He Tāhū Paetahi</em> Honours / Taught Master's Coursework and <em>He Tohu Paerua</em> Master's Research &amp; Capstone):
+                </p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>Stage 1 / Seed (Seminars 1–2 • NZQCF L8):</strong> Non-ideal thermodynamics, chemical potential, phase-rule boundary conditions, and metrological uncertainty.</li>
+                    <li><strong>Stage 2 / Sprout (Seminars 3–6 • NZQCF L8):</strong> Empirical critique &amp; high-variability transfer across colloids, transition-state kinetics, redox corrosion, and molecular photophysics.</li>
+                    <li><strong>Stage 3 / Stem (Seminars 7–9 • NZQCF L8–9):</strong> Systemic tension across isotope geochemistry, coupled ocean alkalinity, catalysis selectivity, polymer circularity, and <em>mātauranga Māori</em>.</li>
+                    <li><strong>Stage 4 / Bloom (Seminar 10 • NZQCF L9):</strong> Research-forefront synthesis in peer-review validity, Green Chemistry LCA, GHS hazard governance, toxicokinetics, and <em>Te Tiriti o Waitangi</em> catchment co-governance.</li>
+                </ul>
+            </div>
+
+            <!-- 7 Mandatory Peer-Reviewed Postgraduate References -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5 text-xs text-slate-700 space-y-2">
+                <h3 class="heading-serif text-sm sm:text-base text-slate-900">Peer-Reviewed Academic References</h3>
+                <p class="pl-4 -indent-4">
+                    1. Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (2019). Cognitive Architecture and Instructional Design: 20 Years Later. <em>Educational Psychology Review</em>, 31(2), 261–292.
+                    <a href="https://doi.org/10.1007/s10648-019-09465-5" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline break-all">https://doi.org/10.1007/s10648-019-09465-5</a>
+                </p>
+                <p class="pl-4 -indent-4">
+                    2. Sweller, J., van Merriënboer, J. J. G., &amp; Paas, F. (1998). Cognitive Architecture and Instructional Design. <em>Educational Psychology Review</em>, 10(3), 251–296.
+                    <a href="https://doi.org/10.1023/A:1022193728205" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline break-all">https://doi.org/10.1023/A:1022193728205</a>
+                    &amp; Sweller, J. (1988). Cognitive Load During Problem Solving: Effects on Learning. <em>Cognitive Science</em>, 12(2), 257–285.
+                    <a href="https://doi.org/10.1207/s15516709cog1202_4" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline break-all">https://doi.org/10.1207/s15516709cog1202_4</a>
+                </p>
+                <p class="pl-4 -indent-4">
+                    3. Kalyuga, S., Ayres, P., Chandler, P., &amp; Sweller, J. (2003). The Expertise Reversal Effect. <em>Educational Psychologist</em>, 38(1), 23–31.
+                    <a href="https://doi.org/10.1207/S15326985EP3801_4" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline break-all">https://doi.org/10.1207/S15326985EP3801_4</a>
+                </p>
+                <p class="pl-4 -indent-4">
+                    4. Sweller, J., Ayres, P., &amp; Kalyuga, S. (2011). <em>Cognitive Load Theory</em>. Springer.
+                    <a href="https://doi.org/10.1007/978-1-4419-8126-4" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline break-all">https://doi.org/10.1007/978-1-4419-8126-4</a>
+                </p>
+                <p class="pl-4 -indent-4">
+                    5. Likourezos, V., Kalyuga, S., &amp; Sweller, J. (2019). The Variability Effect: When Instructional Variability Is Advantageous. <em>Educational Psychology Review</em>, 31(2), 479–497.
+                    <a href="https://doi.org/10.1007/s10648-019-09462-8" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline break-all">https://doi.org/10.1007/s10648-019-09462-8</a>
+                </p>
+                <p class="pl-4 -indent-4">
+                    6. Spiro, R. J., Coulson, R. L., Feltovich, P. J., &amp; Anderson, D. K. (1988). Cognitive Flexibility Theory: Advanced Knowledge Acquisition in Ill-Structured Domains. In V. Patel (Ed.), <em>Proceedings of the 10th Annual Conference of the Cognitive Science Society</em> (pp. 375–383). Erlbaum.
+                </p>
+                <p class="pl-4 -indent-4">
+                    7. Renkl, A., &amp; Atkinson, R. K. (2003). Structuring the Transition From Example Study to Problem Solving in Cognitive Skill Acquisition: A Cognitive Load Perspective. <em>Educational Psychologist</em>, 38(1), 15–22.
+                    <a href="https://doi.org/10.1207/S15326985EP3801_3" target="_blank" rel="noopener noreferrer" class="text-teal-700 underline break-all">https://doi.org/10.1207/S15326985EP3801_3</a>
+                </p>
+            </div>
+
+            <button id="btn-close-educator" type="button" class="game-btn bg-slate-900 hover:bg-teal-800 text-white font-bold text-base py-2.5 px-6 rounded-full border-2 border-white w-full text-center shadow-sm">
+                Close Educator &amp; Methodology Notes
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. GRADIENT-SCOPED FLAGSHIP TŪĪ & SEMINAR 7 KERERŪ SVG GENERATORS
+           ===================================================================== */
+        function getScopedTuiSvg(prefix, svgId, sizeClass) {
+            const bodyGrad = `${prefix}-body`;
+            const wingGrad = `${prefix}-wing`;
+            const goldGrad = `${prefix}-gold`;
+            return `<svg id="${svgId}" viewBox="0 0 120 120" class="${sizeClass}" aria-label="Tūī postgraduate chemistry emblem">
+                <defs>
+                    <linearGradient id="${bodyGrad}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#1e293b"/>
+                        <stop offset="55%" stop-color="#0f172a"/>
+                        <stop offset="100%" stop-color="#020617"/>
+                    </linearGradient>
+                    <linearGradient id="${wingGrad}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#14b8a6"/>
+                        <stop offset="50%" stop-color="#0d9488"/>
+                        <stop offset="100%" stop-color="#0f766e"/>
+                    </linearGradient>
+                    <linearGradient id="${goldGrad}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#b45309"/>
+                    </linearGradient>
+                </defs>
+                <ellipse cx="60" cy="110" rx="28" ry="5" fill="rgba(15,23,42,0.14)"/>
+                <path d="M35,84 L12,107 L30,104 L46,89 Z" fill="#0f172a"/>
+                <path d="M52,95 L50,106 M45,106 L56,106 M65,95 L67,106 M62,106 L73,106" stroke="#334155" stroke-width="3.2" stroke-linecap="round"/>
+                <ellipse cx="56" cy="69" rx="28" ry="27" fill="url(#${bodyGrad})"/>
+                <path d="M30,62 Q43,49 62,59 Q53,82 32,81 Z" fill="url(#${wingGrad})" opacity="0.92"/>
+                <path d="M35,66 Q47,57 58,64" stroke="#5eead4" stroke-width="1.3" fill="none" opacity="0.65"/>
+                <circle cx="64" cy="35" r="16.5" fill="url(#${bodyGrad})"/>
+                <path d="M50,27 Q64,17 77,29 Q66,23 50,27 Z" fill="#0d9488" opacity="0.55"/>
+                <!-- Signature Twin Snow-White Throat Poi Feathers -->
+                <circle cx="71" cy="53" r="6.2" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+                <circle cx="77.5" cy="56" r="5.4" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+                <!-- Curved Dark Beak & Expressive Eye -->
+                <path d="M77,31 Q92,31 98,41 Q87,39 76,37 Z" fill="#0f172a"/>
+                <circle cx="69" cy="32" r="2.7" fill="#020617"/>
+                <circle cx="69.8" cy="31.2" r="1" fill="#ffffff"/>
+                <!-- Antique-Gold Postgraduate Chemistry Insignia -->
+                <polygon points="50,73 56,76.5 56,83.5 50,87 44,83.5 44,76.5" fill="none" stroke="url(#${goldGrad})" stroke-width="1.8"/>
+                <circle cx="50" cy="80" r="2.5" fill="url(#${goldGrad})"/>
+            </svg>`;
+        }
+
+        function getScopedKereruSvg(prefix, svgId, sizeClass) {
+            const headGrad = `${prefix}-head`;
+            const plumGrad = `${prefix}-plum`;
+            return `<svg id="${svgId}" viewBox="0 0 120 120" class="${sizeClass}" aria-label="Kererū seminar emblem">
+                <defs>
+                    <linearGradient id="${headGrad}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#0d9488"/><stop offset="100%" stop-color="#065f46"/>
+                    </linearGradient>
+                    <linearGradient id="${plumGrad}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#701a75"/><stop offset="100%" stop-color="#3b0764"/>
+                    </linearGradient>
+                </defs>
+                <ellipse cx="60" cy="109" rx="28" ry="5" fill="rgba(15,23,42,0.14)"/>
+                <ellipse cx="56" cy="68" rx="30" ry="28" fill="#134e4a"/>
+                <path d="M33,55 Q46,47 58,56 Q52,70 36,70 Z" fill="url(#${plumGrad})" opacity="0.82"/>
+                <path d="M51,55 Q72,53 84,65 Q87,89 65,96 Q48,96 47,76 Z" fill="#ffffff"/>
+                <circle cx="62" cy="34" r="17" fill="url(#${headGrad})"/>
+                <circle cx="68" cy="32" r="4" fill="#be123c"/><circle cx="68" cy="32" r="2.2" fill="#0f172a"/><circle cx="69" cy="31" r="0.9" fill="#ffffff"/>
+                <path d="M77,31 Q89,33 93,38 Q84,41 76,38 Z" fill="#be123c"/>
+            </svg>`;
+        }
+
+        /* =====================================================================
+           2. APPLICATION STATE, EXECUTIVE PACING & 5 TRACKED TIMER FAMILIES
+           ===================================================================== */
+        const SPEED_PROFILES = [
+            { rate: 1.08, pauseMs: 200, label: '1.08×', icon: '⚡', name: 'Normal' },
+            { rate: 0.96, pauseMs: 300, label: '0.96×', icon: '🐢', name: 'Deliberate' },
+            { rate: 1.22, pauseMs: 150, label: '1.22×', icon: '🐇', name: 'Rapid' }
+        ];
+
+        const GameState = {
+            unlockedLevel: 1,
+            completedLevels: new Set(),
+            completedConcepts: new Set(),
+            qaUnlockAll: false,
+            currentLevelObj: null,
+            currentScreen: 'hub',
+            currentQuestionIndex: 0,
+            hasMasteredCurrentQuestion: false,
+            hasAdvancedCurrentQuestion: false,
+            isTransitioning: false,
+            activeFeedbackText: '',
+            speechRate: 1.08,
+            interSentencePauseMs: 200,
+            autoRead: false,
+            selectedVoiceURI: null,
+            levelTransitionTimer: null,
+            loadingFadeTimer: null,
+            autoReadTimer: null,
+            autoAdvanceTimer: null,
+            pendingTimers: new Set()
+        };
+
+        function scheduleTimer(fn, ms) {
+            const id = setTimeout(() => {
+                GameState.pendingTimers.delete(id);
+                fn();
+            }, ms);
+            GameState.pendingTimers.add(id);
+            return id;
+        }
+
+        function clearAllTrackedTimers() {
+            if (GameState.levelTransitionTimer) { clearTimeout(GameState.levelTransitionTimer); GameState.levelTransitionTimer = null; }
+            if (GameState.loadingFadeTimer) { clearTimeout(GameState.loadingFadeTimer); GameState.loadingFadeTimer = null; }
+            if (GameState.autoReadTimer) { clearTimeout(GameState.autoReadTimer); GameState.autoReadTimer = null; }
+            if (GameState.autoAdvanceTimer) { clearTimeout(GameState.autoAdvanceTimer); GameState.autoAdvanceTimer = null; }
+            GameState.pendingTimers.forEach(id => clearTimeout(id));
+            GameState.pendingTimers.clear();
+        }
+
+        function hideLoadingOverlayImmediate() {
+            if (GameState.loadingFadeTimer) { clearTimeout(GameState.loadingFadeTimer); GameState.loadingFadeTimer = null; }
+            if (GameState.levelTransitionTimer) { clearTimeout(GameState.levelTransitionTimer); GameState.levelTransitionTimer = null; }
+            const loader = document.getElementById('loading-overlay');
+            if (!loader) return;
+            loader.classList.add('hidden', 'opacity-0');
+            loader.classList.remove('flex', 'pointer-events-auto');
+        }
+
+        function hideFieldClueBanner() {
+            const banner = document.getElementById('field-clue-banner');
+            const actionRow = document.getElementById('feedback-action-row');
+            if (banner) { banner.classList.add('hidden'); banner.classList.remove('tts-active'); }
+            if (actionRow) actionRow.classList.add('hidden');
+            GameState.activeFeedbackText = '';
+        }
+
+        function dismissCompletionModalsImmediate() {
+            [['modal-success', 'success-box'], ['modal-finale', 'finale-box'], ['modal-educator', 'educator-box']].forEach(([mId, bId]) => {
+                const m = document.getElementById(mId);
+                const b = document.getElementById(bId);
+                if (b) b.classList.add('scale-95');
+                if (m) m.classList.add('hidden');
+            });
+        }
+
+        function resetQaUnlockButton() {
+            GameState.qaUnlockAll = false;
+            const qaBtn = document.getElementById('btn-qa-unlock');
+            if (!qaBtn) return;
+            qaBtn.textContent = '🔓 QA Unlock All';
+            qaBtn.className = 'game-btn px-3 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold border-2 border-slate-300';
+        }
+
+        function syncSpeedControls(rate, shouldPreview = false) {
+            const profile = SPEED_PROFILES.find(p => Math.abs(p.rate - rate) < 0.01) || SPEED_PROFILES[0];
+            GameState.speechRate = profile.rate;
+            GameState.interSentencePauseMs = profile.pauseMs;
+            const iconEl = document.getElementById('speed-icon');
+            const labelEl = document.getElementById('speed-label');
+            const selectEl = document.getElementById('speed-select');
+            if (iconEl) iconEl.textContent = profile.icon;
+            if (labelEl) labelEl.textContent = profile.label;
+            if (selectEl) selectEl.value = profile.rate.toFixed(2);
+            if (shouldPreview && GameState.autoRead) previewActivePrompt();
+        }
+
+        function updateAutoReadUI() {
+            const topBtn = document.getElementById('btn-autoread');
+            const topIcon = document.getElementById('autoread-icon');
+            const topLabel = document.getElementById('autoread-label');
+            const modalBtn = document.getElementById('btn-autoread-modal-toggle');
+            const hintSpan = document.getElementById('autoread-advance-hint');
+
+            if (GameState.autoRead) {
+                if (topBtn) {
+                    topBtn.setAttribute('aria-pressed', 'true');
+                    topBtn.title = 'Auto-Read: On — Tap to return to silent reading';
+                    topBtn.className = 'game-btn bg-teal-700 hover:bg-teal-800 text-white rounded-full w-7 h-7 sm:w-auto sm:h-12 sm:px-3.5 flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-2 border-white shadow-sm whitespace-nowrap ring-2 ring-teal-300/70';
+                }
+                if (topIcon) topIcon.textContent = '🎙️';
+                if (topLabel) topLabel.textContent = 'Auto: On';
+                if (modalBtn) {
+                    modalBtn.textContent = '🎙️ Auto-Read: On';
+                    modalBtn.setAttribute('aria-pressed', 'true');
+                    modalBtn.className = 'game-btn bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl border-2 border-white';
+                }
+                if (hintSpan) hintSpan.textContent = 'Auto-advances after synthesis narration, or select Continue →';
+            } else {
+                if (topBtn) {
+                    topBtn.setAttribute('aria-pressed', 'false');
+                    topBtn.title = 'Auto-Read: Off (Default for NZQCF L8–9 — Tap to toggle On)';
+                    topBtn.className = 'game-btn bg-slate-600 hover:bg-slate-700 text-white rounded-full w-7 h-7 sm:w-auto sm:h-12 sm:px-3.5 flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold border-2 border-white shadow-sm whitespace-nowrap';
+                }
+                if (topIcon) topIcon.textContent = '🔇';
+                if (topLabel) topLabel.textContent = 'Auto: Off';
+                if (modalBtn) {
+                    modalBtn.textContent = '🔇 Auto-Read: Off (Default)';
+                    modalBtn.setAttribute('aria-pressed', 'false');
+                    modalBtn.className = 'game-btn bg-slate-600 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl border-2 border-white';
+                }
+                if (hintSpan) hintSpan.textContent = 'Self-paced synthesis — press Enter or select Continue →';
+            }
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /* =====================================================================
+           3. DECOUPLED & HARDENED TONE.JS AUDIO ENGINE (86 BPM MINIMAL PULSE)
+           ===================================================================== */
+        const SoundManager = {
+            isMusicPlaying: false,
+            isSfxEnabled: true,
+            initialized: false,
+            bgSynth: null,
+            bgParts: [],
+            uiSynth: null,
+            fxSynth: null,
+            errorSynth: null,
+
+            async ensureAudioReady() {
+                try {
+                    if (typeof Tone === 'undefined') return false;
+                    if (Tone.context && Tone.context.state !== 'running') await Tone.start();
+                    if (!this.initialized) this.init();
+                    return this.initialized;
+                } catch (_) { return false; }
+            },
+
+            init() {
+                try {
+                    if (this.initialized || typeof Tone === 'undefined') return;
+                    this.uiSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.004, decay: 0.05, sustain: 0, release: 0.04 }
+                    }).toDestination();
+                    this.uiSynth.volume.value = -18;
+
+                    this.fxSynth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.02, decay: 0.26, sustain: 0.14, release: 0.8 }
+                    }).toDestination();
+                    this.fxSynth.volume.value = -15;
+
+                    this.errorSynth = new Tone.MembraneSynth({
+                        pitchDecay: 0.035, octaves: 1.5,
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.004, decay: 0.15, sustain: 0, release: 0.14 }
+                    }).toDestination();
+                    this.errorSynth.volume.value = -15;
+
+                    this.bgSynth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.14, decay: 0.36, sustain: 0.2, release: 0.9 }
+                    }).toDestination();
+                    this.bgSynth.volume.value = -28;
+
+                    const motifs = [
+                        [{ time: '0:0:0', note: 'D4', dur: '2n' }, { time: '0:2:0', note: 'A4', dur: '2n' }],
+                        [{ time: '0:0:0', note: 'E4', dur: '2n' }, { time: '0:2:0', note: 'B4', dur: '2n' }]
+                    ];
+                    this.bgParts = motifs.map(motif => {
+                        const part = new Tone.Part((time, val) => {
+                            try { this.bgSynth.triggerAttackRelease(val.note, val.dur, time); } catch (_) { /* ignore */ }
+                        }, motif);
+                        part.loop = true;
+                        part.loopEnd = '1m';
+                        return part;
+                    });
+                    Tone.Transport.bpm.value = 86;
+                    Tone.Transport.loop = true;
+                    Tone.Transport.loopEnd = '16m';
+                    this.bgParts[0].start('0m').stop('8m');
+                    this.bgParts[1].start('8m').stop('16m');
+                    this.initialized = true;
+                } catch (_) { this.initialized = false; }
+            },
+
+            async playClick(sourceEl = null) {
+                if (!this.isSfxEnabled) return;
+                if (sourceEl && sourceEl.closest && sourceEl.closest('[data-silent-click="true"]')) return;
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (ready && this.uiSynth) this.uiSynth.triggerAttackRelease('A5', '32n');
+                } catch (_) { /* ignore */ }
+            },
+
+            async playSuccess() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (ready && this.fxSynth) {
+                        const now = Tone.now();
+                        this.fxSynth.triggerAttackRelease(['D4', 'A4'], '8n', now);
+                        this.fxSynth.triggerAttackRelease(['F#4', 'D5'], '4n', now + 0.13);
+                    }
+                } catch (_) { /* ignore */ }
+            },
+
+            async playError() {
+                if (!this.isSfxEnabled) return;
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (ready && this.errorSynth) this.errorSynth.triggerAttackRelease('C2', '8n');
+                } catch (_) { /* ignore */ }
+            },
+
+            async toggleMusic() {
+                try {
+                    const ready = await this.ensureAudioReady();
+                    if (!ready) return;
+                    const btn = document.getElementById('btn-music');
+                    if (this.isMusicPlaying) {
+                        Tone.Transport.pause();
+                        btn.classList.remove('bg-slate-900', 'opacity-100', 'ring-2', 'ring-teal-300/70');
+                        btn.classList.add('bg-slate-700', 'opacity-85');
+                        btn.setAttribute('aria-pressed', 'false');
+                        btn.title = 'Toggle Ambient Focus Pulse (OFF • 86 BPM)';
+                        this.isMusicPlaying = false;
+                    } else {
+                        Tone.Transport.bpm.value = 86;
+                        Tone.Transport.start();
+                        btn.classList.remove('bg-slate-700', 'opacity-85');
+                        btn.classList.add('bg-slate-900', 'opacity-100', 'ring-2', 'ring-teal-300/70');
+                        btn.setAttribute('aria-pressed', 'true');
+                        btn.title = 'Toggle Ambient Focus Pulse (ON • 86 BPM)';
+                        this.isMusicPlaying = true;
+                    }
+                } catch (_) { /* ignore */ }
+            },
+
+            toggleSfx() {
+                this.isSfxEnabled = !this.isSfxEnabled;
+                const btn = document.getElementById('btn-sfx');
+                if (!btn) return;
+                if (this.isSfxEnabled) {
+                    btn.textContent = '🔔';
+                    btn.classList.remove('bg-slate-500', 'opacity-75');
+                    btn.classList.add('bg-teal-700', 'hover:bg-teal-600', 'ring-2', 'ring-teal-300/70');
+                    btn.setAttribute('aria-pressed', 'true');
+                    btn.title = 'Toggle UI Feedback Chimes (ON)';
+                } else {
+                    btn.textContent = '🔕';
+                    btn.classList.remove('bg-teal-700', 'hover:bg-teal-600', 'ring-2', 'ring-teal-300/70');
+                    btn.classList.add('bg-slate-500', 'opacity-75');
+                    btn.setAttribute('aria-pressed', 'false');
+                    btn.title = 'Toggle UI Feedback Chimes (OFF)';
+                }
+            }
+        };
+
+        /* =====================================================================
+           4. PURE ENGLISH SINGLE-VOICE TTS + POSTGRADUATE CHEMISTRY PROSODY
+           ===================================================================== */
+        const SpeechEngine = {
+            preferredFemaleNames: [
+                'molly', 'aria', 'natasha', 'sonia', 'libby', 'karen', 'catherine',
+                'hazel', 'samantha', 'kate', 'serena', 'martha', 'victoria',
+                'google uk english female', 'zira', 'ava', 'allison'
+            ],
+            englishSpokenEntries: [
+                ["pāua and kuku (green-lipped mussels)", "abalone and green-lipped mussels"],
+                ["Te Tiriti o Waitangi environmental governance", "Treaty of Waitangi environmental governance"],
+                ["Te Tiriti o Waitangi stewardship", "Treaty of Waitangi stewardship"],
+                ["Te Tiriti o Waitangi co-governance", "Treaty of Waitangi co-governance"],
+                ["Te Tiriti o Waitangi governance", "Treaty of Waitangi governance"],
+                ["Te Tiriti o Waitangi", "the Treaty of Waitangi"],
+                ["Te Tiriti co-governance", "Treaty of Waitangi co-governance"],
+                ["Te Tiriti partnership", "Treaty of Waitangi partnership"],
+                ["Te Mana o te Wai river flows", "river flows protected under the Health of the Water principle"],
+                ["Te Mana o te Wai catchment", "Health of the Water catchment"],
+                ["Te Mana o te Wai", "the Health of the Water principle"],
+                ["indigenous mātauranga Māori", "indigenous New Zealand knowledge systems"],
+                ["mātauranga Māori", "indigenous New Zealand knowledge systems"],
+                ["Me he korokoro tūī", "like the throat of a New Zealand honeyeater"],
+                ["Kapara Te Hau (Lake Grassmere)", "Lake Grassmere"],
+                ["Kā Tiritiri o te Moana", "the Southern Alps"],
+                ["traditional Māori rēwena", "traditional potato sourdough"],
+                ["Aotearoa New Zealand's", "New Zealand's"],
+                ["Aotearoa New Zealand", "New Zealand"],
+                ["Tino pai rawa atu", "Outstanding work"],
+                ["native tōtara canopy", "native timber tree canopy"],
+                ["ancient kauri logs", "ancient native timber logs"],
+                ["ecological mauri", "ecological vitality"],
+                ["kaitiaki chemists", "stewardship-minded chemists"],
+                ["Join Tūī", "Join the New Zealand honeyeater"],
+                ["He Tohu Paerua", "Master's degree"],
+                ["He Tāhū Paetahi", "Honours degree"],
+                ["pāua and kuku", "abalone and green-lipped mussels"],
+                ["Te Reo Māori", "the Maori language"],
+                ["rangatiratanga", "self-determination and authority"],
+                ["kaitiakitanga", "environmental stewardship"],
+                ["manaakitanga", "warm hospitality"],
+                ["mahinga kai", "customary food-gathering habitats"],
+                ["mana whenua", "local indigenous tribal authorities"],
+                ["Papatūānuku", "Mother Earth"],
+                ["Pīwakawaka", "fantail"],
+                ["whakataukī", "traditional proverb"],
+                ["Aotearoa's", "New Zealand's"],
+                ["Te Tiriti", "the Treaty of Waitangi"],
+                ["Aotearoa", "New Zealand"],
+                ["kaitiaki", "environmental guardian"],
+                ["pounamu", "greenstone"],
+                ["tikanga", "cultural protocols"],
+                ["Kaikōura", "Kaikoura"],
+                ["Tūī's", "the New Zealand honeyeater's"],
+                ["Kererū's", "the New Zealand wood pigeon's"],
+                ["Kererū", "New Zealand wood pigeon"],
+                ["Kākāpō", "native flightless parrot"],
+                ["Kia ora", "Hello"],
+                ["Ka pai", "Well done"],
+                ["Tino pai", "Excellent work"],
+                ["Taupō", "Taupo"],
+                ["rēwena", "potato sourdough"],
+                ["whānau", "families"],
+                ["mānuka", "tea-tree"],
+                ["takahē", "native rail"],
+                ["kekeno", "New Zealand fur seal"],
+                ["kōura", "freshwater crayfish"],
+                ["karaka", "native laurel"],
+                ["tōtara", "native timber tree"],
+                ["kauri", "native timber tree"],
+                ["mauri", "ecological vitality"],
+                ["moana", "ocean"],
+                ["Māori", "indigenous New Zealand"],
+                ["pāua", "abalone"],
+                ["kuku", "green-lipped mussels"],
+                ["whio", "blue duck"],
+                ["ruru", "morepork owl"],
+                ["Tūī", "New Zealand honeyeater"],
+                ["kea", "mountain parrot"],
+                ["awa", "river"],
+                ["kai", "food"]
+            ].sort((a, b) => b[0].length - a[0].length),
+
+            rankedVoices: [],
+            activeVoice: null,
+            activeTargetEl: null,
+            activeKey: null,
+            isSpeaking: false,
+            speechSessionId: 0,
+            chunkTimer: null,
+            speechSafetyTimer: null,
+
+            escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); },
+
+            scoreVoiceForAotearoa(v) {
+                const lang = (v.lang || '').toLowerCase();
+                const name = (v.name || '').toLowerCase();
+                let score = 0;
+                if (lang.startsWith('en-nz')) score += 100;
+                else if (lang.startsWith('en-au')) score += 80;
+                else if (lang.startsWith('en-gb')) score += 65;
+                else if (lang.startsWith('en-ie') || lang.startsWith('en-za')) score += 50;
+                else if (lang.startsWith('en-us')) score += 30;
+                else if (lang.startsWith('en')) score += 15;
+                else return -1;
+                if (this.preferredFemaleNames.some(fn => name.includes(fn))) score += 35;
+                if (/female|natural|neural|online|enhanced/.test(name)) score += 20;
+                if (/\bmale\b/.test(name) && !name.includes('female')) score -= 35;
+                return score;
+            },
+
+            sanitizeForSpeech(text) {
+                if (!text) return '';
+                let out = text;
+
+                // 1. Longest-key-first Pure English Equivalent Te Reo Māori mapping
+                for (const [kupu, english] of this.englishSpokenEntries) {
+                    const pattern = new RegExp(`(?<![\\p{L}])${this.escapeRegExp(kupu)}(?![\\p{L}])`, 'giu');
+                    out = out.replace(pattern, english);
+                }
+
+                // 2. Parenthetical Acronym & Formula Deduplication
+                out = out
+                    .replace(/New Zealand Qualifications and Credentials Framework\s*\(NZQCF\)/gi, 'New Zealand Qualifications and Credentials Framework')
+                    .replace(/Cognitive Load Theory\s*\(CLT\)/gi, 'Cognitive Load Theory')
+                    .replace(/Lifecycle Assessment\s*\(LCA\)/gi, 'Lifecycle Assessment')
+                    .replace(/Safety Data Sheet\s*\(SDS\)/gi, 'Safety Data Sheet')
+                    .replace(/Globally Harmonized System\s*\(GHS\)/gi, 'Globally Harmonized System')
+                    .replace(/kinetic isotope effect\s*\(KIE\)/gi, 'kinetic isotope effect')
+                    .replace(/Derjaguin[–-]Landau[–-]Verwey[–-]Overbeek\s*\(DLVO\)/gi, 'D L V O')
+                    .replace(/dissolved organic matter\s*\(DOM\)/gi, 'dissolved organic matter')
+                    .replace(/carbon dioxide\s*\((?:CO₂|CO2)\)/gi, 'carbon dioxide')
+                    .replace(/calcium carbonate\s*\((?:CaCO₃|CaCO3)\)/gi, 'calcium carbonate')
+                    .replace(/hydronium(?:\s+ions?)?\s*\((?:H₃O⁺|H3O\+)\)/gi, 'hydronium ions')
+                    .replace(/carbonate(?:\s+ions?)?\s*\((?:CO₃²⁻|CO32-)\)/gi, 'carbonate ions')
+                    .replace(/bicarbonate(?:\s+ions?)?\s*\((?:HCO₃⁻|HCO3-)\)/gi, 'bicarbonate ions')
+                    .replace(/activation energy\s*\((?:Ea|Eₐ)\)/gi, 'activation energy')
+                    .replace(/median lethal dose\s*\((?:LD₅₀|LD50)\)/gi, 'median lethal dose');
+
+                // 3. Compound Postgraduate Chemistry Equations, Units & Symbolic Prosody
+                out = out
+                    .replace(/ΔG°\s*=\s*ΔH°\s*[−-]\s*TΔS°/g, 'delta G naught equals delta H naught minus T delta S naught')
+                    .replace(/∂\(ΔG°\/T\)\/∂T\s*=\s*[−-]ΔH°\/T²/g, 'partial derivative of delta G naught over T with respect to T equals minus delta H naught over T squared')
+                    .replace(/k\s*=\s*\(k_BT\/h\)\s*exp\([−-]ΔG‡\/RT\)/g, 'k equals k B T over h times e to the minus delta G double dagger over R T')
+                    .replace(/μᵢ\s*=\s*μᵢ°\s*\+\s*RT\s*ln\(γᵢxᵢ\)/g, 'chemical potential mu i equals standard chemical potential plus R T natural log of gamma i times x i')
+                    .replace(/CO₃²⁻\s*\+\s*H₃O⁺\s*⇌\s*HCO₃⁻\s*\+\s*H₂O/g, 'carbonate ion plus hydronium ion in equilibrium with bicarbonate ion plus water')
+                    .replace(/H₃O⁺\s*\+\s*CO₃²⁻\s*⇌\s*HCO₃⁻\s*\+\s*H₂O/g, 'hydronium ion plus carbonate ion in equilibrium with bicarbonate ion plus water')
+                    .replace(/pH\s*=\s*[−-]log₁₀\[H₃O⁺\]/g, 'P H equals negative log base 10 of hydronium ion concentration')
+                    .replace(/\[H₃O⁺\]/g, 'hydronium ion concentration')
+                    .replace(/\[OH⁻\]/g, 'hydroxide ion concentration')
+                    .replace(/(\d+(?:\.\d+)?)\s*kJ\/mol/g, '$1 kilojoules per mole')
+                    .replace(/(\d+(?:\.\d+)?)\s*J\/\(mol·K\)|(\d+(?:\.\d+)?)\s*J\/mol·K/g, '$1$2 joules per mole kelvin')
+                    .replace(/(\d+(?:\.\d+)?)\s*mol\s*L⁻¹|(\d+(?:\.\d+)?)\s*mol\/L/g, '$1$2 moles per litre')
+                    .replace(/(\d+(?:\.\d+)?)\s*μmol\/kg/g, '$1 micromoles per kilogram')
+                    .replace(/(\d+(?:\.\d+)?)\s*mg\/L/g, '$1 milligrams per litre')
+                    .replace(/(\d+(?:\.\d+)?)\s*g\/mol/g, '$1 grams per mole')
+                    .replace(/(\d+(?:\.\d+)?)\s*mV\/pH/g, '$1 millivolts per P H unit')
+                    .replace(/(\d+(?:\.\d+)?)\s*mV/g, '$1 millivolts')
+                    .replace(/(\d+(?:\.\d+)?)\s*MPa/g, '$1 megapascals')
+                    .replace(/(\d+(?:\.\d+)?)\s*kPa/g, '$1 kilopascals')
+                    .replace(/-(\d+(?:\.\d+)?)\s*°C/g, 'minus $1 degrees Celsius')
+                    .replace(/(\d+(?:\.\d+)?)\s*°C/g, '$1 degrees Celsius')
+                    .replace(/(\d+(?:\.\d+)?)\s*nm\b/g, '$1 nanometres')
+                    .replace(/(\d+(?:\.\d+)?)\s*μm\b/g, '$1 micrometres')
+                    .replace(/(\d+(?:\.\d+)?)\s*%/g, '$1 percent')
+                    .replace(/10⁻¹⁴/g, '10 to the minus 14')
+                    .replace(/10⁻⁷/g, '10 to the minus 7')
+                    .replace(/10⁻⁶/g, '10 to the minus 6')
+                    .replace(/10⁻⁴/g, '10 to the minus 4')
+                    .replace(/ΔG‡/g, 'Gibbs energy of activation')
+                    .replace(/ΔG°/g, 'standard Gibbs free energy change')
+                    .replace(/ΔH°/g, 'standard enthalpy change')
+                    .replace(/ΔS°/g, 'standard entropy change')
+                    .replace(/ΔG/g, 'Gibbs free energy change')
+                    .replace(/ΔH/g, 'enthalpy change')
+                    .replace(/ΔS/g, 'entropy change')
+                    .replace(/E°cell/g, 'standard cell potential')
+                    .replace(/Ω_arag/g, 'aragonite saturation state omega')
+                    .replace(/δ¹³C/g, 'delta carbon 13')
+                    .replace(/δ¹⁸O/g, 'delta oxygen 18')
+                    .replace(/¹⁴C/g, 'carbon 14')
+                    .replace(/¹³C/g, 'carbon 13')
+                    .replace(/¹²C/g, 'carbon 12')
+                    .replace(/¹⁸O/g, 'oxygen 18')
+                    .replace(/¹⁶O/g, 'oxygen 16')
+                    .replace(/²H/g, 'deuterium')
+                    .replace(/ζ-potential/g, 'zeta potential')
+                    .replace(/γᵢ/g, 'activity coefficient gamma i')
+                    .replace(/μᵢ/g, 'chemical potential mu i')
+                    .replace(/k_B\s*T|k_BT/g, 'Boltzmann constant times temperature')
+                    .replace(/H₃O⁺/g, 'hydronium ion')
+                    .replace(/HCO₃⁻/g, 'bicarbonate ion')
+                    .replace(/CO₃²⁻/g, 'carbonate ion')
+                    .replace(/H₂CO₃/g, 'carbonic acid')
+                    .replace(/OH⁻/g, 'hydroxide ion')
+                    .replace(/NO₃⁻/g, 'nitrate ion')
+                    .replace(/NH₄⁺/g, 'ammonium ion')
+                    .replace(/NH₃/g, 'ammonia')
+                    .replace(/SO₄²⁻/g, 'sulfate ion')
+                    .replace(/H₂S/g, 'hydrogen sulfide')
+                    .replace(/SiO₂/g, 'silica')
+                    .replace(/CaCO₃/g, 'calcium carbonate')
+                    .replace(/CO₂/g, 'C O 2')
+                    .replace(/N₂O/g, 'nitrous oxide')
+                    .replace(/CH₄/g, 'methane')
+                    .replace(/H₂O/g, 'water')
+                    .replace(/O₂/g, 'oxygen gas')
+                    .replace(/N₂/g, 'nitrogen gas')
+                    .replace(/Fe³⁺/g, 'iron three ion')
+                    .replace(/Fe²⁺/g, 'iron two ion')
+                    .replace(/Mg²⁺/g, 'magnesium ion')
+                    .replace(/Al³⁺/g, 'aluminium ion')
+                    .replace(/Ag⁺/g, 'silver ion')
+                    .replace(/Na⁺/g, 'sodium ion')
+                    .replace(/Cl⁻/g, 'chloride ion')
+                    .replace(/LD₅₀|\bLD50\b/g, 'L D 50')
+                    .replace(/\bKsp\b/g, 'solubility product K S P')
+                    .replace(/\bKa\b/g, 'acid dissociation constant K A')
+                    .replace(/\bpKa\b/g, 'P K A')
+                    .replace(/\bpKw\b/g, 'P K W')
+                    .replace(/\bpH\b/g, 'P H')
+                    .replace(/\bEa\b/g, 'activation energy')
+                    .replace(/\bICP-MS\b/g, 'I C P M S')
+                    .replace(/\bGC-MS\b/g, 'G C M S')
+                    .replace(/\bLC-MS\b/g, 'L C M S')
+                    .replace(/\bHPLC\b/g, 'H P L C')
+                    .replace(/\bFTIR\b/g, 'F T I R')
+                    .replace(/\bNMR\b/g, 'N M R')
+                    .replace(/\bXRD\b/g, 'X R D')
+                    .replace(/\bXPS\b/g, 'X P S')
+                    .replace(/\bDFT\b/g, 'D F T')
+                    .replace(/\bDLVO\b/g, 'D L V O')
+                    .replace(/\bVSEPR\b/g, 'V S E P R')
+                    .replace(/\bKIE\b/g, 'K I E')
+                    .replace(/\bPFAS\b/g, 'P F A S')
+                    .replace(/\bPLA\b/g, 'P L A')
+                    .replace(/\bPET\b/g, 'P E T')
+                    .replace(/\bLCA\b/g, 'L C A')
+                    .replace(/\bSDS\b/g, 'S D S')
+                    .replace(/\bGHS\b/g, 'G H S')
+                    .replace(/\bDOM\b/g, 'D O M')
+                    .replace(/\bNZQCF\b/g, 'New Zealand Qualifications and Credentials Framework')
+                    .replace(/\bCLT\b/g, 'Cognitive Load Theory')
+                    .replace(/L8[–-]9\b/g, 'Levels 8 to 9')
+                    .replace(/⇌/g, ' in equilibrium with ')
+                    .replace(/→/g, ' to ');
+
+                // 4. Bidirectional Phonetic a/an + Duplicate-Article Cleanup
+                out = out
+                    .replace(/\bthe\s+the\b/gi, 'the')
+                    .replace(/\b(a)\s+(?=(?!(?:uni|use|usu|one|eu)[a-z]*)[aeiou][a-z]*)/gi, (m, art) => (art === 'A' ? 'An ' : 'an '))
+                    .replace(/\b(a)\s+(?=(?:L\s+C\s+A|S\s+D\s+S|N\s+M\s+R|X\s+R\s+D|X\s+P\s+S|F\s+T\s+I\s+R|H\s+P\s+L\s+C|I\s+C\s+P))/gi, (m, art) => (art === 'A' ? 'An ' : 'an '))
+                    .replace(/\b(an)\s+(?=(?:uni|use|usu|one|eu|[bcdfgjklmnpqrstvwxyz]|h(?!(?:our|onest|onour|eir)))[a-z]*)/gi, (m, art) => (art === 'An' ? 'A ' : 'a '))
+                    .replace(/\s{2,}/g, ' ')
+                    .trim();
+
+                return out;
+            },
+
+            splitChunks(text) {
+                const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
+                return parts.map(s => s.trim()).filter(Boolean);
+            },
+
+            updateSpeechButtonUI(speaking) {
+                const btn = document.getElementById('btn-speech');
+                if (!btn) return;
+                if (speaking) {
+                    btn.textContent = '⏹️';
+                    btn.classList.remove('bg-teal-600', 'hover:bg-teal-500');
+                    btn.classList.add('bg-rose-700', 'hover:bg-rose-600', 'ring-2', 'ring-rose-200');
+                    btn.title = 'Stop Narration';
+                } else {
+                    btn.textContent = '🔊';
+                    btn.classList.remove('bg-rose-700', 'hover:bg-rose-600', 'ring-2', 'ring-rose-200');
+                    btn.classList.add('bg-teal-600', 'hover:bg-teal-500');
+                    btn.title = 'Read Active Vignette Aloud / Stop';
+                }
+            },
+
+            clearSafetyTimer() {
+                if (this.speechSafetyTimer) { clearTimeout(this.speechSafetyTimer); this.speechSafetyTimer = null; }
+            },
+
+            finishSession(sessionId, triggerCallback = null) {
+                try {
+                    if (sessionId !== this.speechSessionId) return;
+                    this.clearSafetyTimer();
+                    if (this.chunkTimer) { clearTimeout(this.chunkTimer); this.chunkTimer = null; }
+                    if (this.activeTargetEl) {
+                        this.activeTargetEl.classList.remove('tts-active');
+                        this.activeTargetEl = null;
+                    }
+                    this.activeKey = null;
+                    this.isSpeaking = false;
+                    this.updateSpeechButtonUI(false);
+                    if (typeof triggerCallback === 'function') triggerCallback();
+                } catch (_) { /* ignore */ }
+            },
+
+            stop() {
+                this.speechSessionId++;
+                const currentId = this.speechSessionId;
+                this.clearSafetyTimer();
+                if (this.chunkTimer) { clearTimeout(this.chunkTimer); this.chunkTimer = null; }
+                if (GameState.autoAdvanceTimer) { clearTimeout(GameState.autoAdvanceTimer); GameState.autoAdvanceTimer = null; }
+                try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) { /* ignore */ }
+                this.finishSession(currentId, null);
+            },
+
+            speak(text, targetEl = null, key = null, onComplete = null) {
+                try {
+                    if (!('speechSynthesis' in window) || !text) {
+                        if (typeof onComplete === 'function') onComplete();
+                        return;
+                    }
+                    this.stop();
+                    try { window.speechSynthesis.resume(); } catch (_) { /* ignore */ }
+
+                    const spoken = this.sanitizeForSpeech(text);
+                    const chunks = this.splitChunks(spoken);
+                    if (!chunks.length) {
+                        if (typeof onComplete === 'function') onComplete();
+                        return;
+                    }
+
+                    const mySession = this.speechSessionId;
+                    this.activeTargetEl = targetEl;
+                    this.activeKey = key || text;
+                    this.isSpeaking = true;
+                    this.updateSpeechButtonUI(true);
+
+                    const speakChunk = (idx) => {
+                        if (mySession !== this.speechSessionId) return;
+                        if (idx >= chunks.length) {
+                            this.finishSession(mySession, onComplete);
+                            return;
+                        }
+                        try {
+                            const chunkText = chunks[idx];
+                            const utter = new SpeechSynthesisUtterance(chunkText);
+                            if (this.activeVoice) utter.voice = this.activeVoice;
+                            utter.rate = GameState.speechRate;
+                            utter.pitch = 1.0;
+
+                            this.clearSafetyTimer();
+                            const estMs = Math.max(4500, Math.round((chunkText.length / 8.5) * (1000 / Math.max(0.7, GameState.speechRate))) + 3200);
+                            this.speechSafetyTimer = setTimeout(() => {
+                                if (mySession === this.speechSessionId) this.finishSession(mySession, onComplete);
+                            }, estMs);
+
+                            utter.onstart = () => {
+                                if (mySession === this.speechSessionId && this.activeTargetEl) {
+                                    this.activeTargetEl.classList.add('tts-active');
+                                }
+                            };
+                            utter.onend = () => {
+                                if (mySession !== this.speechSessionId) return;
+                                this.clearSafetyTimer();
+                                if (idx + 1 < chunks.length) {
+                                    this.chunkTimer = setTimeout(() => {
+                                        this.chunkTimer = null;
+                                        speakChunk(idx + 1);
+                                    }, GameState.interSentencePauseMs);
+                                } else {
+                                    this.finishSession(mySession, onComplete);
+                                }
+                            };
+                            utter.onerror = () => {
+                                if (mySession === this.speechSessionId) this.finishSession(mySession, onComplete);
+                            };
+                            window.speechSynthesis.speak(utter);
+                        } catch (_) {
+                            this.finishSession(mySession, onComplete);
+                        }
+                    };
+                    speakChunk(0);
+                } catch (_) {
+                    this.finishSession(this.speechSessionId, onComplete);
+                }
+            },
+
+            toggleSpeak(text, targetEl = null, key = null) {
+                const resolvedKey = key || text;
+                if (this.isSpeaking && this.activeKey === resolvedKey) {
+                    this.stop();
+                    return;
+                }
+                this.speak(text, targetEl, resolvedKey, null);
+            },
+
+            updateVoiceBadge() {
+                const badge = document.getElementById('active-voice-badge');
+                if (!badge) return;
+                if (!this.activeVoice) {
+                    badge.textContent = 'Voice: Browser Default (Pure English)';
+                    return;
+                }
+                badge.textContent = `${this.activeVoice.name.slice(0, 26)} (${this.activeVoice.lang || 'en'})`;
+            },
+
+            populateSelector() {
+                const select = document.getElementById('voice-select');
+                if (!select) return;
+                select.innerHTML = '';
+                if (!this.rankedVoices.length) {
+                    const opt = document.createElement('option');
+                    opt.value = '';
+                    opt.textContent = 'Default Browser English Voice';
+                    select.appendChild(opt);
+                    this.updateVoiceBadge();
+                    return;
+                }
+                this.rankedVoices.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v.voiceURI;
+                    opt.textContent = `${v.name} (${v.lang})`;
+                    if (this.activeVoice && v.voiceURI === this.activeVoice.voiceURI) opt.selected = true;
+                    select.appendChild(opt);
+                });
+                this.updateVoiceBadge();
+            },
+
+            loadVoices() {
+                try {
+                    if (!('speechSynthesis' in window)) { this.updateVoiceBadge(); return; }
+                    const voices = window.speechSynthesis.getVoices() || [];
+                    this.rankedVoices = voices
+                        .map(v => ({ voice: v, score: this.scoreVoiceForAotearoa(v) }))
+                        .filter(item => item.score >= 0)
+                        .sort((a, b) => b.score - a.score)
+                        .map(item => item.voice);
+                    if (GameState.selectedVoiceURI) {
+                        this.activeVoice = this.rankedVoices.find(v => v.voiceURI === GameState.selectedVoiceURI) || this.rankedVoices[0] || null;
+                    } else {
+                        this.activeVoice = this.rankedVoices[0] || null;
+                        if (this.activeVoice) GameState.selectedVoiceURI = this.activeVoice.voiceURI;
+                    }
+                    this.populateSelector();
+                } catch (_) { this.updateVoiceBadge(); }
+            }
+        };
+
+        try {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = () => { try { SpeechEngine.loadVoices(); } catch (_) { /* ignore */ } };
+                SpeechEngine.loadVoices();
+            }
+        } catch (_) { /* ignore */ }
+
+        function previewActivePrompt() {
+            if (GameState.isTransitioning) return;
+            const eduOpen = !document.getElementById('modal-educator').classList.contains('hidden');
+            const sucOpen = !document.getElementById('modal-success').classList.contains('hidden');
+            const finOpen = !document.getElementById('modal-finale').classList.contains('hidden');
+            if (eduOpen || sucOpen || finOpen) return;
+            if (GameState.currentScreen === 'hub') {
+                SpeechEngine.speak(document.getElementById('hub-instruction').textContent, null, 'hub-prompt');
+            } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                const q = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                SpeechEngine.speak(q.instruction, document.getElementById('instruction-box'), `prompt-${q.conceptId}`);
+            }
+        }
+
+        /* =====================================================================
+           5. CORE 50 POSTGRADUATE CHEMISTRY SEMINARS (NZQCF L8–9, HYDRATED)
+           Compact author schema: o[0] is the keyed synthesis; hydrated cleanly
+           into full canonical levelsData with exact-match correctAnswer.
+           ===================================================================== */
+        const rawSeminars = [
+            {
+                id: 1, stage: "Seed", nzqcf: "NZQCF L8 • Theoretical Foundations",
+                title: "1. Seed: Non-Ideal Thermodynamics & Activity", icon: "⚛️",
+                subject: "L8 Foundations • Chemical Potential", characterId: "svg-tui-flagship",
+                summary: "Verified ionic activity coefficients, real-gas fugacity, solid-state phonon anharmonicity, partial molar excess volumes, and compressibility factor deviations.",
+                qs: [
+                    { id: 1, t: "Ionic Strength & Activity Coefficients", g: "🌋",
+                      p: "Geochemists modelling silica and sulfide precipitation in high-salinity Taupō geothermal brines observe mineral solubility far exceeding predictions calculated from analytical molarity and standard Ksp values. Which thermodynamic oversight systematically biases stoichiometric equilibrium models in concentrated electrolyte solutions?",
+                      o: [
+                        "Omitting electrostatic Debye-Hückel or Pitzer activity coefficients that reduce effective ionic activity below stoichiometric concentration",
+                        "Assuming geothermal silica polymerisation obeys first-order radiative decay independent of brine temperature or pH",
+                        "Treating dissolved chloride ions as covalent ligands that annihilate thermodynamic equilibrium constants at elevated pressures"
+                      ],
+                      h: "Distinguish analytical molarity from thermodynamic activity (a = γc) when inter-ionic electrostatic screening intensifies in concentrated brines.",
+                      s: "In saline brines, long-range electrostatic shielding depresses activity coefficients well below unity; substituting raw molarity for ionic activity underestimates true mineral solubility."
+                    },
+                    { id: 2, t: "Fugacity & Non-Ideal Gas Compression", g: "💨",
+                      p: "A process engineer compressing CO₂ capture streams to 12 MPa near supercritical conditions predicts chemical potential using ideal-gas pressure ratios, yielding severe errors in phase-partitioning models. Which thermodynamic quantity replaces pressure to preserve exact chemical potential relations?",
+                      o: [
+                        "Fugacity, which accounts for intermolecular attractions and excluded molecular volume via the compressibility factor integral",
+                        "Partial viscosity, which corrects momentum flux across laminar pipe boundaries without modifying Gibbs free energy",
+                        "Static hydrostatic head, which scales linearly with vessel height regardless of intermolecular van der Waals forces"
+                      ],
+                      h: "Evaluate how attractive forces and finite molecular volume alter chemical potential near critical pressures where Z deviates sharply from unity.",
+                      s: "Replacing pressure with fugacity (f = φP) preserves the formal structure of μ = μ° + RT ln(f/P°) while capturing real-gas intermolecular non-ideality."
+                    },
+                    { id: 3, t: "Anharmonic Lattice Phonons & Thermal Creep", g: "🧊",
+                      p: "Glaciologists comparing deep Kā Tiritiri o te Moana ice cores note that harmonic crystal models predict zero thermal expansion and infinite lattice thermal conductivity, contradicting observed premelting and creep near -2°C. Which microscopic physical mechanism breaks the harmonic approximation?",
+                      o: [
+                        "Anharmonic asymmetric intermolecular potential wells enable phonon-phonon scattering, thermal expansion, and elevated vacancy mobility",
+                        "Covalent oxygen-hydrogen bonds ionise spontaneously into free protons once alpine hydrostatic overburden exceeds one megapascal",
+                        "Zero-point vibrational energy vanishes entirely above -20°C, collapsing tetrahedral hydrogen-bonded ice lattices into amorphous glass"
+                      ],
+                      h: "Consider what happens to mean interatomic spacing and phonon lifetimes when a potential energy well is asymmetric rather than parabolic.",
+                      s: "Anharmonicity in intermolecular potentials shifts mean atomic positions with thermal excitation and couples phonon modes, governing thermal expansion and finite conductivity."
+                    },
+                    { id: 4, t: "Partial Molar Volume & Excess Mixing", g: "💧",
+                      p: "A physical chemist mixing 50.0 mL of anhydrous ethanol with 50.0 mL of pure water at 25°C measures a final volume of 96.4 mL alongside exothermic heat release. Why does simple ideal-solution additivity fail to predict binary aqueous mixture volumes?",
+                      o: [
+                        "Non-zero excess molar volume reflects tighter hydrogen-bonded packing and altered partial molar volumes in mixed environments",
+                        "Rapid evaporative flash loss removes exactly 3.6 percent of volatile ethanol before meniscus equilibration completes",
+                        "Covalent esterification between ethanol and water immediately consumes solvent molecules to reduce total molar count"
+                      ],
+                      h: "Examine how solute-solvent hydrogen bonding alters each component's partial molar volume compared with its pure-state molar volume.",
+                      s: "Real mixtures exhibit non-zero excess volumes (V^E ≠ 0) because local solvent structuring around amphiphilic solutes alters partial molar volumes without chemical reaction."
+                    },
+                    { id: 5, t: "Virial Expansion & Boyle Temperature Limits", g: "⚖️",
+                      p: "Cryogenic researchers compressing nitrogen gas across 150 K to 400 K observe compressibility factor Z dipping below unity at moderate pressures before rising above unity at high pressures. Which mechanistic balance governs this crossover in the virial equation?",
+                      o: [
+                        "Attractive dispersion interactions dominate second virial behaviour at moderate densities before short-range steric repulsion dominates compression",
+                        "Thermal dissociation of dinitrogen triples gas molar density until nuclear Coulomb repulsion halts further compression",
+                        "Container wall adsorption removes nitrogen molecules linearly with pressure until monolayer saturation restores ideal behaviour"
+                      ],
+                      h: "Map the sign of the second virial coefficient B(T) onto competing attractive dispersion wells and excluded-volume core repulsion.",
+                      s: "Z < 1 signals net intermolecular attraction easing compression, whereas Z > 1 at high density reflects finite molecular excluded volume resisting close packing."
+                    }
+                ]
+            },
+            {
+                id: 2, stage: "Seed", nzqcf: "NZQCF L8 • Theoretical Foundations",
+                title: "2. Seed: Phase Rules, Metastability & Metrology", icon: "❄️",
+                subject: "L8 Foundations • Equilibria & Error", characterId: "svg-kekeno",
+                summary: "Evaluated Clapeyron pressure-melting slopes, classical nucleation barriers, non-equilibrium Kelvin vapour pressure, Gibbs phase-rule variance, and matrix-matched calibration uncertainty.",
+                qs: [
+                    { id: 6, t: "Clapeyron Equation & Negative Melting Slope", g: "🏔️",
+                      p: "During subglacial hydrology modelling under Kā Tiritiri o te Moana glaciers, researchers calculate pressure-melting depression at the glacier bed. Unlike most crystalline solids whose melting points rise under pressure, why does ice exhibit a negative dP/dT coexistence slope?",
+                      o: [
+                        "Open tetrahedral hydrogen-bonded ice has lower density than liquid water, making ΔV_fus negative in Clapeyron's relation",
+                        "Solid ice possesses higher molar entropy than liquid water, reversing the sign of ΔS_fus under glacial overburden",
+                        "Subglacial dissolved air reduces latent enthalpy of fusion to zero, decoupling melting temperature from ambient pressure"
+                      ],
+                      h: "Inspect the signs of both numerator (ΔH_fus) and denominator (T·ΔV_fus) in dP/dT = ΔH_fus / (T·ΔV_fus).",
+                      s: "Because ΔH_fus is positive while liquid water is denser than hexagonal ice (ΔV_fus < 0), Clapeyron's equation mandates a negative pressure-melting slope."
+                    },
+                    { id: 7, t: "Supercooling & Classical Nucleation Barriers", g: "❄️",
+                      p: "Cryobiologists protecting Central Otago stonefruit buds observe ultrapure water droplets remaining liquid down to -18°C unless ice-nucleating bacteria or mineral dust are present. Why does bulk thermodynamics alone fail to predict spontaneous freezing at 0°C?",
+                      o: [
+                        "Positive interfacial free energy creates a nucleation activation barrier until embryonic clusters exceed the critical radius",
+                        "Supercooled liquid water exhibits lower Gibbs free energy than hexagonal ice until temperatures fall below -18°C",
+                        "Latent heat of fusion becomes endothermic in microdroplets, preventing crystal growth without external laser excitation"
+                      ],
+                      h: "Compare favourable bulk volume free energy (-ΔG_v r³) against the unfavourable surface tension penalty (+γ r²) for nanoscale nuclei.",
+                      s: "Homogeneous freezing is kinetically arrested by interfacial surface energy; heterogeneous nucleators lower the critical nucleation barrier ΔG* to initiate crystallisation near 0°C."
+                    },
+                    { id: 8, t: "Kelvin Equation & Hypersaline Evaporation", g: "♨️",
+                      p: "Chemical engineers optimising solar crystallisation ponds at Kapara Te Hau (Lake Grassmere) model evaporation rates from saturated brine versus humid boundary layers. Why does evaporation slow sharply as ionic concentration approaches halite saturation even at constant wind and temperature?",
+                      o: [
+                        "Dissolved electrolytes reduce water thermodynamic activity and equilibrium vapour pressure, narrowing the interfacial chemical-potential driving gradient",
+                        "Sodium chloride raises water's enthalpy of vaporisation tenfold by forming covalent hydration cages across the surface",
+                        "Saturated brine density prevents convective heat absorption from solar radiation, freezing subsurface layers below ambient air"
+                      ],
+                      h: "Connect Raoult-type water activity depression (a_w < 1) to the vapour-pressure gradient governing convective mass transfer.",
+                      s: "High solute concentration lowers water activity and equilibrium vapour pressure, shrinking the humidity driving force (P_surf − P_air) and slowing evaporation kinetics."
+                    },
+                    { id: 9, t: "Gibbs Phase Rule & Multicomponent Variance", g: "🌫️",
+                      p: "A geothermal chemist investigating a ternary water-salt-CO₂ fluid inclusion observes liquid brine, liquid CO₂, vapour, and solid halite coexisting at a measured temperature. Applying the Gibbs phase rule (F = C − P + 2), how many intensive degrees of freedom remain?",
+                      o: [
+                        "One intensive degree of freedom remains, meaning specifying temperature fixes pressure and every coexisting phase composition",
+                        "Zero degrees of freedom remain, proving a four-phase ternary assemblage can exist only at one invariant point",
+                        "Three degrees of freedom remain, allowing pressure, temperature, and brine salinity to vary independently without phase loss"
+                      ],
+                      h: "Substitute C = 3 independent components and P = 4 coexisting phases carefully into F = C − P + 2.",
+                      s: "With C = 3 and P = 4, F = 3 − 4 + 2 = 1; fixing temperature uniquely determines system pressure and phase compositions along a univariant curve."
+                    },
+                    { id: 10, t: "Matrix Effects, Standard Addition & Systematic Bias", g: "🔬",
+                      p: "An analytical chemist quantifying trace cadmium in estuarine Waikato sediment digests obtains excellent triplicate precision (<1% RSD) using pure aqueous external standards on ICP-MS, yet spiked recovery tests read only 74%. What methodological flaw invalidates the reported concentration?",
+                      o: [
+                        "High dissolved-salt matrix suppression induces systematic bias that replicate precision cannot detect; standard addition or isotope dilution is required",
+                        "Insufficient sample replicates inflated random instrumental noise, which averaging ten external calibration blanks will automatically resolve",
+                        "Cadmium volatilised completely during aqueous dilution, proving external calibration curves always overestimate trace metal concentrations"
+                      ],
+                      h: "Separate random precision (low RSD) from systematic matrix interference that suppresses ionisation efficiency in saline digests.",
+                      s: "Replicates diagnose random error, not multiplicative matrix bias; standard addition or internal isotope dilution compensates for signal suppression in complex estuarine matrices."
+                    }
+                ]
+            },
+            {
+                id: 3, stage: "Sprout", nzqcf: "NZQCF L8 • Empirical Critique & Variability",
+                title: "3. Sprout: Colloids, Membranes & Separations", icon: "🥣",
+                subject: "L8 Variability • Interfacial Systems", characterId: "svg-kiwi",
+                summary: "Critiqued DLVO estuarine flocculation, concentration polarisation in desalination, steric versus electrostatic stabilisation, chromatographic band broadening, and coupled TGA-FTIR decomposition.",
+                qs: [
+                    { id: 11, t: "DLVO Theory & Estuarine Clay Flocculation", g: "🌊",
+                      p: "Riverine clay colloids remain stably dispersed throughout freshwater stretches of the Waikato River yet rapidly coagulate into benthic mud banks upon entering brackish estuarine waters. Which interfacial mechanism explains this abrupt salinity-triggered destabilisation?",
+                      o: [
+                        "Elevated ionic strength compresses the electrical double layer, lowering the repulsive DLVO barrier so van der Waals attraction aggregates clays",
+                        "Seawater chloride ions chemically dissolve aluminosilicate lattices into dense amorphous silica gels that precipitate stoichiometrically",
+                        "Tidal shear breaks covalent bonds between clay platelets and water molecules, converting hydrophilic colloids into non-polar droplets"
+                      ],
+                      h: "Trace how increasing multivalent ion concentration affects Debye screening length (κ⁻¹) in the Derjaguin-Landau-Verwey-Overbeek (DLVO) potential.",
+                      s: "Higher ionic strength shrinks the Debye length and depresses ζ-potential, collapsing electrostatic repulsion so short-range van der Waals forces drive rapid flocculation."
+                    },
+                    { id: 12, t: "Concentration Polarisation & Osmotic Fouling", g: "⏳",
+                      p: "Operators of a coastal reverse-osmosis desalination plant increase applied transmembrane pressure sharply to boost freshwater flux, yet permeate salt rejection deteriorates and scaling accelerates rapidly. Which boundary-layer phenomenon undermines high-pressure operation?",
+                      o: [
+                        "Rejected solutes accumulate in an unstirred boundary layer, raising local osmotic pressure, salt diffusion, and surface mineral supersaturation",
+                        "Excess hydraulic pressure enlarges polyamide membrane pores permanently into microfiltration channels exceeding one micrometre",
+                        "High pressure reverses ionic hydration enthalpy, turning dissolved sodium chloride into neutral volatile molecules that evaporate across"
+                      ],
+                      h: "Evaluate solute mass balance immediately adjacent to the semi-permeable membrane surface when convective flux outpaces back-diffusion.",
+                      s: "Concentration polarisation elevates wall solute activity well above bulk feed, eroding net driving pressure, increasing solute leakage, and triggering surface gypsum or carbonate scaling."
+                    },
+                    { id: 13, t: "Steric vs. Electrostatic Colloid Stabilisation", g: "🥛",
+                      p: "Dairy researchers formulating UHT Aotearoa milk proteins observe casein micelles resisting flocculation even at elevated ionic strength where bare electrostatic colloids collapse, until chymosin cleaves surface κ-casein chains. Which stabilisation mechanism was compromised?",
+                      o: [
+                        "Entropic steric repulsion from hydrated polyelectrolyte surface brushes vanished upon cleavage, permitting inter-micellar hydrophobic aggregation",
+                        "Covalent disulfide networks spanning adjacent casein micelles fractured simultaneously, releasing free calcium phosphate gas bubbles",
+                        "Enzymatic cleavage eliminated Brownian thermal energy, allowing gravitational settling to pull non-interacting spheres into sediment"
+                      ],
+                      h: "Contrast salt-sensitive electrostatic charge repulsion against polymer-brush osmotic and conformational entropy barriers.",
+                      s: "Hydrated κ-casein hairs create steric-electrostatic repulsion resistant to moderate salt; enzymatic shaving strips that entropic barrier, exposing hydrophobic cores to aggregation."
+                    },
+                    { id: 14, t: "Van Deemter Band Broadening in HPLC", g: "📊",
+                      p: "A natural-product chemist separating mānuka honey phenolics via HPLC triples mobile-phase flow rate to shorten run times, observing severe peak overlap despite unchanged retention factors. Which term in the van Deemter equation dominates efficiency loss at excessive velocity?",
+                      o: [
+                        "Resistance to mass transfer (Cu) increases linearly with velocity as analytes lag equilibration between mobile and stationary phases",
+                        "Longitudinal molecular diffusion (B/u) rises sharply at high velocity, smearing analyte bands axially down the column",
+                        "Column stationary-phase polarity degrades irreversibly above standard pressures, collapsing chemical selectivity between phenolic isomers"
+                      ],
+                      h: "Examine how the B/u longitudinal diffusion term and the Cu mass-transfer term scale oppositely with linear mobile-phase velocity u.",
+                      s: "Above optimum velocity, longitudinal diffusion shrinks while mass-transfer disequilibrium (Cu) grows linearly, widening plate height H and degrading chromatographic resolution."
+                    },
+                    { id: 15, t: "Coupled TGA-FTIR Thermal Decomposition Critique", g: "🔥",
+                      p: "During thermal analysis of synthetic malachite, a graduate student concludes from a single thermogravimetric mass-loss step that only CO₂ evolved, ignoring concurrent water loss. Why does standalone mass-loss stoichiometry risk misidentifying multi-gas decomposition mechanisms?",
+                      o: [
+                        "Overlapping dehydroxylation and decarboxylation events confound gravimetric totals unless evolved-gas spectroscopy resolves individual volatile species",
+                        "Thermogravimetric balances suffer buoyancy artifacts that systematically hide carbon dioxide while doubling apparent water mass",
+                        "Copper carbonate decomposes solely through solid-state sublimation, invalidating mass-balance calculations above 200°C"
+                      ],
+                      h: "Consider whether total mass loss Δm alone can uniquely deconvolve simultaneous release of two distinct volatiles (H₂O and CO₂).",
+                      s: "Gravimetry measures aggregate mass change; hyphenated TGA-FTIR or TGA-MS is required to deconvolve concurrent dehydration and decarboxylation pathways unambiguously."
+                    }
+                ]
+            },
+            {
+                id: 4, stage: "Sprout", nzqcf: "NZQCF L8 • Empirical Critique & Variability",
+                title: "4. Sprout: Transition-State & Coupled Kinetics", icon: "⚡",
+                subject: "L8 Variability • Reaction Mechanisms", characterId: "svg-huntaway",
+                summary: "Interrogated Eyring entropy of activation, Arrhenius curvature from mechanism switching, diffusion-controlled enzyme limits, Ostwald ripening vs. supersaturation, and Maillard competing pathways.",
+                qs: [
+                    { id: 16, t: "Steady-State Approximation Breakdown", g: "🌋",
+                      p: "A kinetics team applies the Bodenstein steady-state approximation to a rapid consecutive reaction where the reactive intermediate accumulates to 40% of initial reactant concentration before decaying. Why do their fitted rate constants fail out-of-sample validation?",
+                      o: [
+                        "Significant intermediate accumulation violates d[I]/dt ≈ 0, requiring full coupled differential integration rather than steady-state reduction",
+                        "Steady-state kinetics applies strictly to endothermic gas-phase reactions and fails whenever liquid solvents are present",
+                        "Accumulating intermediates reverse the Law of Conservation of Mass by sequestering valence electrons outside stoichiometric balance"
+                      ],
+                      h: "Check the validity boundary of d[I]/dt ≈ 0: when does an intermediate's concentration stay negligible relative to reactant and product?",
+                      s: "The steady-state approximation holds only when intermediate consumption greatly exceeds formation (low steady concentration); substantial accumulation demands exact kinetic integration."
+                    },
+                    { id: 17, t: "Eyring Equation & Activation Entropy (ΔS‡)", g: "🌡️",
+                      p: "Two bimolecular reactions share nearly identical experimental activation enthalpies (ΔH‡ ≈ 65 kJ/mol), yet Reaction A proceeds three orders of magnitude slower than Reaction B at 298 K. How does Transition State Theory explain this rate disparity?",
+                      o: [
+                        "Reaction A faces a strongly negative entropy of activation (ΔS‡), reflecting stringent geometric ordering inside its transition state",
+                        "Reaction A possesses a smaller Boltzmann constant, reducing collision frequency independently of molecular geometry or temperature",
+                        "Reaction B bypasses transition-state formation entirely by converting reactants directly into products via zero-energy tunnelling"
+                      ],
+                      h: "Inspect the pre-exponential term in k = (k_BT/h) exp(ΔS‡/R) exp(−ΔH‡/RT) when ΔH‡ values match.",
+                      s: "Rate depends on ΔG‡ = ΔH‡ − TΔS‡; an associative, conformationally rigid transition state imposes a large negative ΔS‡ penalty that depresses the rate constant."
+                    },
+                    { id: 18, t: "Curved Arrhenius Plots & Mechanism Switching", g: "🥶",
+                      p: "Food chemists modelling cold-chain lipid oxidation across -10°C to 45°C fit a single straight Arrhenius line to extrapolate shelf life at 2°C, yet actual spoilage occurs much faster than predicted. What mechanistic error underlies linear Arrhenius extrapolation?",
+                      o: [
+                        "Non-linear Arrhenius curvature arises when phase freezing concentrates reactants or a lower-barrier competing pathway dominates at low temperatures",
+                        "Linear Arrhenius plots fail strictly because Celsius temperatures were not converted into Fahrenheit before logarithmic regression",
+                        "Activation energy increases linearly toward infinity as temperatures drop below 10°C, halting all oxidative chemistry completely"
+                      ],
+                      h: "Evaluate what happens to an apparent activation energy when two parallel pathways compete or freeze-concentration alters local reactant activity.",
+                      s: "Arrhenius linearity assumes a single temperature-invariant rate-determining step; freeze-concentration and parallel lower-Ea routes cause concave curvature that defeats naive extrapolation."
+                    },
+                    { id: 19, t: "Nucleation vs. Ostwald Ripening in Precipitation", g: "💎",
+                      p: "Analytical chemists precipitating silver chloride for gravimetric analysis digest the warm suspension for an hour before filtration, noting dramatic improvements in filterability and reduced foreign-ion coprecipitation. What coupled surface-energy process drives this purification?",
+                      o: [
+                        "Ostwald ripening dissolves higher-chemical-potential microcrystals and redeposits ions slowly onto larger lattices, reducing surface area and occlusion",
+                        "Warm digestion converts insoluble silver chloride into metallic silver droplets that repel aqueous nitrate impurities electrostatically",
+                        "Prolonged heating lowers the solubility product Ksp by six orders of magnitude, preventing any crystal dissolution during ageing"
+                      ],
+                      h: "Apply the Gibbs-Thomson relation comparing the solubility of tiny high-curvature crystallites against larger low-curvature crystals.",
+                      s: "High-curvature microcrystals exhibit elevated solubility and dissolve preferentially; slow redeposition onto larger crystals shrinks surface area and expels occluded impurities."
+                    },
+                    { id: 20, t: "Kinetic vs. Thermodynamic Control in Competing Pathways", g: "🧁",
+                      p: "During thermal processing of dairy powders, rapid short-time heating minimises brown Maillard pigments while maximising native whey solubility, whereas prolonged lower-temperature storage produces extensive insoluble cross-links. Which mechanistic principle governs product selectivity under competing routes?",
+                      o: [
+                        "Pathways with distinct activation barriers and enthalpies respond differently to temperature-time profiles, shifting kinetic versus thermodynamic selectivity",
+                        "Whey protein denaturation is strictly reversible at 180°C whereas Maillard condensation proceeds exclusively below 25°C",
+                        "Prolonged storage supplies external catalytic nitrogen from air that converts carbohydrate chains into inorganic polymers"
+                      ],
+                      h: "Compare how two reactions with different Ea values change relative rates as temperature and residence time vary.",
+                      s: "Competing pathways with unequal activation energies allow temperature-time engineering (such as high-temperature short-time processing) to favour desirable kinetics over slower degradation."
+                    }
+                ]
+            },
+            {
+                id: 5, stage: "Sprout", nzqcf: "NZQCF L8 • Empirical Critique & Variability",
+                title: "5. Sprout: Bio-Catalysis, Redox & Electrochemistry", icon: "🔄",
+                subject: "L8 Variability • Coupled Redox Systems", characterId: "svg-kea",
+                summary: "Diagnosed coupled enzyme inactivation kinetics, Nernst non-standard cell potentials, soot-NOx combustion trade-offs, Evans mixed-potential corrosion, and polymorph kinetic trapping.",
+                qs: [
+                    { id: 21, t: "Coupled Enzyme Catalysis & Thermal Inactivation", g: "🍞",
+                      p: "Bioprocess engineers studying traditional Māori rēwena fermentation note an apparent optimum temperature around 35°C, yet the peak shifts downward during longer six-hour incubations. Why is an enzyme's 'optimum temperature' not a fixed intrinsic molecular constant?",
+                      o: [
+                        "Apparent optima reflect time-dependent competition between Arrhenius catalytic acceleration and irreversible first-order thermal unfolding of active sites",
+                        "Yeast enzymes alter their primary amino-acid sequence dynamically during prolonged fermentations to lower their activation enthalpy",
+                        "Dissolved carbon dioxide permanently lowers water's freezing point after three hours, suppressing cellular respiration rates"
+                      ],
+                      h: "Separate catalytic turnover rate k_cat(T) from progressive loss of active enzyme concentration E_active(t, T) due to denaturation.",
+                      s: "Because thermal denaturation integrates over time while catalysis is instantaneous, longer assays shift the observed temperature optimum lower than short initial-rate assays."
+                    },
+                    { id: 22, t: "Nernst Deviation & Overpotential in Real Cells", g: "🔋",
+                      p: "An electrochemist measures an open-circuit voltage closely matching Nernst predictions for a redox flow cell, yet drawing high operating current causes terminal voltage to sag far below thermodynamic expectations. Which distinct irreversible losses account for this drop?",
+                      o: [
+                        "Activation overpotential, ohmic electrolyte resistance, and mass-transport concentration polarisation subtract cumulatively from reversible cell potential",
+                        "Drawing electrical current permanently lowers the standard reduction potentials of both half-reactions in the electrochemical series",
+                        "Electron flow violates stoichiometric Faraday conservation by annihilating redox-active ions faster than charge transfers externally"
+                      ],
+                      h: "Distinguish equilibrium reversible potential (zero current) from kinetic, resistive, and diffusive polarisations appearing under finite load.",
+                      s: "Operating voltage equals E_rev − η_act − IR − η_conc; kinetic barriers, internal resistance, and boundary-layer depletion all reduce recoverable electrical work under load."
+                    },
+                    { id: 23, t: "Soot–NOx Trade-Off in Biomass Combustion", g: "🚫",
+                      p: "Air-quality engineers designing clean-burn mānuka biomass boilers find that boosting excess air and flame temperature eliminates carbon monoxide and particulate soot, yet triggers sharp spikes in thermal nitrogen oxides. Which chemical coupling creates this engineering trade-off?",
+                      o: [
+                        "Complete carbon oxidation requires high temperature and oxygen, which concurrently accelerates endothermic Zeldovich oxidation of atmospheric N₂",
+                        "Wood cellulose contains 40 percent elemental nitrogen that volatilises exclusively once soot particles finish burning",
+                        "High excess air reverses carbon dioxide formation into toxic nitric acid via photochemical catalysis inside the firebox"
+                      ],
+                      h: "Consider how flame temperature and O₂ availability simultaneously govern hydrocarbon burnout and high-Ea thermal N₂ oxidation.",
+                      s: "High-temperature lean combustion suppresses CO and soot but crosses the Zeldovich threshold (~1300°C), accelerating thermal NOx formation unless staged combustion moderates peak heat."
+                    },
+                    { id: 24, t: "Mixed-Potential Corrosion & Passive Film Breakdown", g: "⚓",
+                      p: "Marine metallurgists inspecting 316L stainless steel moorings in Cook Strait observe severe localised pitting beneath biofouling crevices despite intact passive chromium-oxide films across exposed surfaces. Which electrochemical feedback loop accelerates crevice pitting?",
+                      o: [
+                        "Oxygen depletion inside crevices drives differential aeration, while inward Cl⁻ migration and metal-ion hydrolysis acidify pit electrolytes autocatalytically",
+                        "Sea-salt sodium ions form insulating metallic plating across exposed surfaces, forcing oceanic currents to melt stainless steel",
+                        "Uniform general corrosion always outpaces crevice corrosion in seawater because dissolved oxygen diffuses fastest into stagnant pockets"
+                      ],
+                      h: "Trace coupled anode-cathode separation, electroneutrality-driven chloride ingress, and local pH collapse inside occluded metal crevices.",
+                      s: "Differential aeration turns occluded crevices anodic; migrating Cl⁻ and hydrolysing Cr³⁺/Fe²⁺ collapse local pH, destroying passivity in a self-sustaining autocatalytic pit."
+                    },
+                    { id: 25, t: "Ostwald's Rule of Stages & Polymorph Selection", g: "❄️",
+                      p: "Pharmaceutical chemists crystallising a drug candidate from supersaturated solution consistently isolate a less stable, higher-solubility polymorph first, which gradually converts to an insoluble form on storage. What kinetic-thermodynamic interplay explains this sequence?",
+                      o: [
+                        "Metastable polymorphs often face lower nucleation barriers and nucleate faster initially before solution-mediated transformation yields the thermodynamic lattice",
+                        "Rapid crystallisation permanently alters covalent bond connectivity, producing a constitutional isomer rather than a crystal polymorph",
+                        "Thermodynamically stable crystals cannot nucleate from liquid solvents unless seeded under vacuum above their melting point"
+                      ],
+                      h: "Apply Ostwald's Rule of Stages: compare nucleation barrier heights (ΔG*) against final lattice Gibbs free energies.",
+                      s: "Kinetic nucleation favours the polymorph with the lowest interfacial barrier first; over time, lower solubility drives solution-mediated conversion to the thermodynamically most stable lattice."
+                    }
+                ]
+            },
+            {
+                id: 6, stage: "Sprout", nzqcf: "NZQCF L8 • Empirical Critique & Variability",
+                title: "6. Sprout: Fluids, Interfaces & Photophysics", icon: "🧼",
+                subject: "L8 Variability • Transport & Spectroscopy", characterId: "svg-whio",
+                summary: "Analysed double-diffusive estuarine mixing, Gibbs-Marangoni interfacial flow, surfactant CMC thermodynamics, Jablonski quantum yield quenching, and Stefan-Maxwell multicomponent diffusion.",
+                qs: [
+                    { id: 26, t: "Thermohaline Buoyancy & Double-Diffusive Mixing", g: "⚖️",
+                      p: "Oceanographers profiling Fiordland fjords observe that even when cooler freshwater overlies warmer salty seawater, sharp pycnoclines suppress vertical oxygen replenishment to benthic habitats. Why does molecular diffusivity contrast sustain stratification?",
+                      o: [
+                        "Salinity dominates seawater density while salt diffuses roughly a hundredfold slower than heat, preserving sharp buoyancy barriers against overturn",
+                        "Freshwater and seawater are thermodynamically immiscible phases separated by an interfacial tension comparable to oil and water",
+                        "Dissolved humic tannins raise freshwater viscosity above glacial ice, halting all convective transport inside fiord basins"
+                      ],
+                      h: "Compare thermal diffusivity against haline molecular diffusivity alongside the dominant density contribution of dissolved salt.",
+                      s: "Because haline diffusivity is two orders of magnitude smaller than thermal diffusivity, strong salinity gradients maintain persistent density barriers that limit deep-water oxygenation."
+                    },
+                    { id: 27, t: "Marangoni Gradients & Interfacial Surfactants", g: "🕷️",
+                      p: "When trace organic film contacts a calm whio stream pool, surface-tension-driven spreading pulls fluid rapidly outward from low-tension zones toward cleaner high-tension water. What interfacial thermodynamic force generates this Marangoni convection?",
+                      o: [
+                        "Lateral gradients in surface tension produce tangential shear stresses pulling interfacial liquid toward regions of higher surface energy",
+                        "Hydrophobic contaminants increase local gravitational acceleration across the meniscus, creating downward siphon vortices",
+                        "Hydrogen bonds break instantaneously throughout the entire river depth, eliminating bulk water viscosity beneath the film"
+                      ],
+                      h: "Relate spatial gradients in surface free energy (∇γ) to tangential mechanical stress along a liquid-gas interface.",
+                      s: "A spatial gradient in surface tension exerts tangential Marangoni stress (τ = ∇γ), driving bulk surface flow from surfactant-rich low-tension regions toward high-tension water."
+                    },
+                    { id: 28, t: "Hydrophobic Effect & Micellisation Entropy", g: "🧼",
+                      p: "Calorimetric studies of ionic surfactant micellisation at 25°C reveal a near-zero or slightly endothermic enthalpy change (ΔH°_mic ≥ 0), yet micelles assemble spontaneously above the critical micelle concentration. What thermodynamic term drives spontaneous micellisation?",
+                      o: [
+                        "Release of conformationally ordered clathrate-like water cages around hydrophobic tails generates a large positive solvent entropy gain (TΔS°)",
+                        "Covalent cross-linking between surfactant hydrocarbon tails liberates massive exothermic bond energy exceeding electrostatic headgroup repulsion",
+                        "Vanishing ionic strength above the critical concentration forces counter-ions to precipitate into ordered crystalline lattices"
+                      ],
+                      h: "Evaluate ΔG° = ΔH° − TΔS° when ΔH° is near zero or positive: where does the net entropy increase originate?",
+                      s: "Micellisation at ambient temperature is entropy-driven: sequestering non-polar tails liberates structured hydration-shell water molecules, yielding a favourable +TΔS° outweighing tail-confinement loss."
+                    },
+                    { id: 29, t: "Quantum Yield & Collisional Fluorescence Quenching", g: "🌟",
+                      p: "Photochemists calibrating an optical dissolved-oxygen sensor observe luminophore fluorescence intensity and excited-state lifetime dropping proportionally as oxygen concentration increases, with zero change in ground-state absorption spectra. Which photophysical mechanism produces this response?",
+                      o: [
+                        "Dynamic collisional quenching by paramagnetic triplet O₂ accelerates non-radiative intersystem crossing and deactivation, obeying linear Stern-Volmer kinetics",
+                        "Dissolved oxygen oxidises the luminophore irreversibly into a non-absorbing colourless product before photon excitation occurs",
+                        "Oxygen molecules scatter incident excitation photons elastically without interacting with the luminophore's excited electronic state"
+                      ],
+                      h: "Note that BOTH intensity and excited-state lifetime drop proportionally while ground-state absorption remains invariant.",
+                      s: "Equal drops in lifetime (τ₀/τ) and intensity (I₀/I) diagnose dynamic collisional quenching; triplet O₂ depopulates excited states via non-radiative pathways without static complexation."
+                    },
+                    { id: 30, t: "Knudsen vs. Bulk Continuum Gas Diffusion", g: "👃",
+                      p: "Catalysis engineers measuring gas transport inside mesoporous zeolite pellets (4 nm pores) find transport rates scaling strictly with inverse square root of molar mass and independent of total pressure, deviating from bulk Fickian predictions. Which regime governs transport?",
+                      o: [
+                        "Knudsen diffusion dominates because molecular mean free path exceeds pore diameter, making molecule-wall collisions control flux over intermolecular collisions",
+                        "Viscous Poiseuille laminar flow dominates in nanopores, forcing heavier molecules to diffuse faster than lighter gases",
+                        "Surface capillary condensation freezes all gas species into immovable solids whenever pore diameters fall below ten nanometres"
+                      ],
+                      h: "Compare the gas mean free path λ (~60 nm at 1 atm) against the 4 nm pore diameter (Knudsen number Kn = λ/d >> 1).",
+                      s: "When pore diameter is far smaller than mean free path, wall collisions govern transport (Knudsen regime), scaling as M⁻¹/² independently of bulk pressure."
+                    }
+                ]
+            },
+            {
+                id: 7, stage: "Stem", nzqcf: "NZQCF L8–9 • Systemic Tension & Competing Lenses",
+                title: "7. Stem: Isotopes, Quantum Bonding & Materials", icon: "🔬",
+                subject: "L8–9 Tension • Structure & Selectivity", characterId: "svg-kereru-flagship",
+                summary: "Reconciled kinetic isotope fractionation, band-theory conductivity transitions, relativistic heavy-element periodicity, covalent-network versus molecular anisotropy, and DFT dipole spectroscopy.",
+                qs: [
+                    { id: 31, t: "Kinetic Isotope Effects & Zero-Point Energy", g: "⚛️",
+                      p: "While textbook models claim isotopes behave chemically identically, Lower Hutt paleoclimatologists routinely trace ancient kauri physiology via ¹³C/¹²C fractionation, and mechanistic chemists observe C–H bonds cleaving sixfold faster than C–D bonds. Which quantum effect breaks strict isotopic equivalence?",
+                      o: [
+                        "Heavier isotopes sit lower in anharmonic vibrational wells with reduced zero-point energy, raising the activation barrier for bond cleavage",
+                        "Extra neutrons increase nuclear electrostatic charge directly, pulling valence bonding electrons into deeper non-reactive core shells",
+                        "Radioactive beta decay during bond stretching provides excess kinetic energy exclusively to lighter stable carbon-12 nuclei"
+                      ],
+                      h: "Compare zero-point vibrational energy (½hν) for lighter versus heavier reduced masses sharing the same Born-Oppenheimer electronic surface.",
+                      s: "Lower zero-point energy makes heavier-isotope bonds effectively stronger to cleave, generating primary kinetic isotope effects (KIE) and measurable δ¹³C enzymatic fractionation."
+                    },
+                    { id: 32, t: "Band Theory, Doping & Metal–Semiconductor Contrasts", g: "🌈",
+                      p: "Solid-state chemists observe electrical conductivity of pure copper decreasing as temperature rises, whereas intrinsic silicon conductivity increases exponentially over the same interval. Why does the classical free-electron sea model fail to explain both materials simultaneously?",
+                      o: [
+                        "Band theory distinguishes overlapping conduction bands limited by phonon scattering in metals from thermally excited carriers crossing silicon's bandgap",
+                        "Silicon atoms transition into metallic cations above 50°C while copper oxidises internally into an insulating covalent lattice",
+                        "Increasing temperature reduces electron charge magnitude in copper while creating additional valence protons inside doped silicon"
+                      ],
+                      h: "Contrast carrier-density growth across an energy bandgap in semiconductors against temperature-enhanced lattice phonon scattering in metals.",
+                      s: "In metals, carrier density is fixed so rising phonon scattering lowers mobility; in semiconductors, exponential thermal excitation across the bandgap overwhelms mobility loss."
+                    },
+                    { id: 33, t: "Relativistic Effects & Heavy-Element Periodicity", g: "📊",
+                      p: "Standard periodic trends predict gold should tarnish like copper and mercury should be a solid metal at room temperature, yet gold resists oxidation and mercury melts at -38.8°C. Which quantum-mechanical factor disrupts simple vertical group extrapolation in Period 6?",
+                      o: [
+                        "Relativistic contraction and stabilisation of 6s orbitals—coupled with 5d expansion—strengthen gold's ionisation barrier and weaken Hg–Hg bonding",
+                        "Inner-shell f-electrons shield mercury nuclei completely, expanding its 6s orbital until valence electrons detach spontaneously as gas",
+                        "Period 6 transition metals violate Pauli exclusion by pairing four electrons inside each d-orbital at standard pressure"
+                      ],
+                      h: "Consider how relativistic mass increase of fast core electrons contracts s-orbitals and narrows the 5d–6s gap in heavy nuclei.",
+                      s: "Relativistic 6s contraction raises gold's ionisation potential and shifts 5d→6s absorption into the blue (gold's colour), while inert 6s² pairing weakens mercury metallic bonding."
+                    },
+                    { id: 34, t: "Anisotropic Bonding in Graphite vs. Diamond", g: "💎",
+                      p: "Both diamond and graphite consist exclusively of elemental carbon, yet diamond is an isotropic electrical insulator while graphite conducts electricity cleanly parallel to its basal planes and acts as a solid lubricant. How does hybridisation architecture drive this anisotropy?",
+                      o: [
+                        "Graphite's sp² sheets delocalise π-electrons in-plane while weak interlayer dispersion allows shear, whereas diamond's sp³ 3D network localises electrons",
+                        "Graphite retains residual metallic iron impurities between carbon layers, whereas diamond traps insulating nitrogen gas inside every unit cell",
+                        "Diamond contains exclusively ionic carbon-carbon bonds while graphite forms linear molecular chains held by hydrogen bonding"
+                      ],
+                      h: "Link orbital hybridisation (sp² + delocalised π vs. sp³ σ-framework) to directional electronic mobility and mechanical cleavage.",
+                      s: "Graphite combines strong in-plane sp² σ-bonds and delocalised π-bands with weak interlayer van der Waals interactions, creating pronounced electrical and mechanical anisotropy."
+                    },
+                    { id: 35, t: "Dipole Symmetry, Quadrupoles & Solvent-Induced Polarity", g: "💧",
+                      p: "Although linear CO₂ carries zero permanent dipole moment, supercritical CO₂ dissolves polar fluoropolymers and interacts strongly with Lewis-basic carbonyl groups far better than non-polar alkanes of similar size. Which electrostatic feature accounts for CO₂'s anomalous solvation power?",
+                      o: [
+                        "Opposing polar C=O bonds generate a substantial permanent molecular quadrupole moment capable of specific quadrupole-dipole and Lewis acid-base interactions",
+                        "Supercritical pressure bends CO₂ permanently into a 104.5° water-like geometry with a strong permanent electric dipole moment",
+                        "Carbon dioxide ionises into liquid carbonate and carbonium ions once compressed above its critical temperature of 31°C"
+                      ],
+                      h: "When vector bond dipoles cancel to zero overall dipole, inspect the next higher multipole moment produced by δ⁻–δ⁺–δ⁻ charge separation.",
+                      s: "Zero net dipole does not imply uniform charge distribution; CO₂'s large electric quadrupole moment and electrophilic carbon centre drive specific solvation interactions."
+                    }
+                ]
+            },
+            {
+                id: 8, stage: "Stem", nzqcf: "NZQCF L8–9 • Systemic Tension & Competing Lenses",
+                title: "8. Stem: Marine Carbonate & Coupled Equilibria", icon: "🍋",
+                subject: "L8–9 Tension • Biogeochemical pH", characterId: "svg-ruru",
+                summary: "Synthesised temperature-dependent pKw neutrality, Henderson-Hasselbalch buffer capacity limits, Revelle factor ocean buffering, spectroscopic indicator error, and aragonite saturation thresholds for pāua and kuku.",
+                qs: [
+                    { id: 36, t: "Temperature-Dependent pKw & True Neutrality", g: "🍋",
+                      p: "A geothermal hydrochemist measures ultrapure water at 100°C reading pH 6.14 on a properly temperature-compensated electrode and a junior analyst flags the sample as acidic contamination. Why is equating 'pH < 7' universally with 'acidic' a boundary-condition error?",
+                      o: [
+                        "Water auto-ionisation is endothermic, raising Kw with temperature so pure neutral water ([H₃O⁺] = [OH⁻]) sits at pH 6.14 at 100°C",
+                        "Hot glass electrodes lose Nernst sensitivity above 60°C, producing an artificial one-unit negative drift in neutral water",
+                        "Boiling drives atmospheric nitrogen into solution, forming trace nitric acid that permanently acidifies distilled water"
+                      ],
+                      h: "Apply Le Chatelier's Principle to the endothermic auto-ionisation 2H₂O ⇌ H₃O⁺ + OH⁻ and define neutrality by [H₃O⁺] = [OH⁻].",
+                      s: "Neutrality means [H₃O⁺] = [OH⁻], not pH = 7; because auto-ionisation is endothermic, pKw drops to 12.28 at 100°C, placing exact neutrality at pH 6.14."
+                    },
+                    { id: 37, t: "Buffer Capacity, Dilution & Activity Shifts", g: "🧴",
+                      p: "A biochemical team dilutes a 0.50 mol/L acetate buffer tenfold to reduce ionic strength, expecting identical pH and buffering resilience because the conjugate base-to-acid ratio remains 1:1. Which two subtle consequences emerge in real analytical systems?",
+                      o: [
+                        "Total buffer capacity drops tenfold while rising ionic activity coefficients shift apparent pKa slightly, altering both pH and perturbation resistance",
+                        "Dilution leaves buffer capacity completely invariant while raising the intrinsic thermodynamic Ka of ethanoic acid by tenfold",
+                        "Adding pure water hydrolyses all acetate ions into methane gas, collapsing buffer pH instantaneously to 1.0"
+                      ],
+                      h: "Separate ratio-governed pH (modulated by activity coefficients) from concentration-governed buffer capacity β = dC_b/dpH.",
+                      s: "Buffer capacity scales directly with total conjugate concentration; moreover, reducing ionic strength changes activity coefficients (γ_A⁻), shifting operational pH slightly away from ideal Henderson-Hasselbalch values."
+                    },
+                    { id: 38, t: "Total Alkalinity vs. DIC in Catchment Buffering", g: "🏞️",
+                      p: "Under Te Mana o te Wai catchment monitoring, two Aotearoa rivers exhibit identical pH 7.6 at noon, yet Stream A withstands acid mine drainage pulses while Stream B suffers lethal pH crashes. Why does pH alone fail to characterise aquatic resilience?",
+                      o: [
+                        "pH measures instantaneous proton activity, whereas Total Alkalinity quantifies the stoichiometric proton-neutralising reservoir of bicarbonate, carbonate, and organic bases",
+                        "Stream A contains zero dissolved carbon dioxide, preventing any chemical reaction with incoming sulfuric acid pulses",
+                        "Alkaline streams maintain fixed pH solely through rapid water velocity that dilutes hydrogen ions below Avogadro limits"
+                      ],
+                      h: "Distinguish an intensity variable (instantaneous pH) from a capacity variable (Total Alkalinity, TA) in carbonate geochemistry.",
+                      s: "Identical midday pH masks vast differences in buffering capacity; Total Alkalinity measures the conservative charge-balance reservoir resisting acid pulses and protecting sensitive kōura."
+                    },
+                    { id: 39, t: "Indicator Error, Polyprotic Titrations & Inflection Blur", g: "🥬",
+                      p: "During potentiometric titration of a dilute weak diprotic organic acid (pKa₁ = 4.2, pKa₂ = 5.4), a researcher sees only one merged equivalence inflection instead of two distinct pH jumps. Why did the first equivalence point fail to resolve?",
+                      o: [
+                        "When ΔpKa falls below roughly 3–4 units, overlapping protonation equilibria buffer the intermediate zone and blur the first inflection",
+                        "Diprotic acids release both protons simultaneously in a single concerted step whenever titrated with strong sodium hydroxide",
+                        "Glass pH electrodes cannot register voltage changes below pH 6.0 in the presence of organic conjugate bases"
+                      ],
+                      h: "Evaluate how close pKa₁ and pKa₂ sit: when the second dissociation begins before the first completes, what happens to the pH slope?",
+                      s: "Distinct potentiometric inflections require ΔpKa ≳ 3–4; overlapping pKa values create a continuous ampholyte buffer across the first equivalence point, requiring Gran or derivative deconvolution."
+                    },
+                    { id: 40, t: "Revelle Factor & Aragonite Saturation (Ω_arag)", g: "🐚",
+                      p: "Coastal biogeochemists monitoring Kaikōura upwelling zones report seawater remaining basic (~pH 7.95) yet larval pāua and kuku (green-lipped mussels) suffering severe shell malformation whenever Ω_arag approaches 1. Why does ocean acidification intensify non-linearly as CO₂ rises?",
+                      o: [
+                        "Consuming CO₃²⁻ raises the Revelle factor, diminishing seawater's buffering capacity so each incremental CO₂ rise drives steeper Ω_arag and pH declines",
+                        "Seawater must drop below pH 7.0 before calcium carbonate dissolution becomes thermodynamically possible in coastal marine shellfish beds",
+                        "Increasing bicarbonate concentration strengthens aragonite crystal lattices automatically, offsetting carbonate ion depletion completely"
+                      ],
+                      h: "Connect carbonate ion depletion (H₃O⁺ + CO₃²⁻ ⇌ HCO₃⁻ + H₂O) to Ω_arag = [Ca²⁺][CO₃²⁻]/Ksp and rising Revelle sensitivity.",
+                      s: "As CO₃²⁻ depletes, the Revelle buffer factor climbs, amplifying future pH drops and pushing Ω_arag toward undersaturation (<1)—impairing calcification long before seawater turns acidic."
+                    }
+                ]
+            },
+            {
+                id: 9, stage: "Stem", nzqcf: "NZQCF L8–9 • Systemic Tension & Competing Lenses",
+                title: "9. Stem: Polymers, Catalysis & Climate Chemistry", icon: "🔗",
+                subject: "L8–9 Tension • Systems Trade-Offs", characterId: "svg-takahe",
+                summary: "Critiqued vitrimer dynamic covalent networks, shear-jamming suspension rheology, Sabatier catalytic volcano selectivity, Pickering emulsion stability, and radiative-forcing climate metrics.",
+                qs: [
+                    { id: 41, t: "Vitrimers & Circular Polymer Trade-Offs", g: "🔗",
+                      p: "Materials chemists seeking circular alternatives to non-recyclable vulcanised rubber examine vitrimers—covalently cross-linked polymers that soften and reprocess above a topology-freezing transition temperature (Tv). How do vitrimers reconcile thermoset durability with thermal reprocessability?",
+                      o: [
+                        "Associative dynamic covalent bond exchange preserves constant cross-link density while allowing stress relaxation and reshaping above Tv",
+                        "Vitrimers depolymerise completely into volatile gaseous monomers at 40°C and condense spontaneously upon cooling in air",
+                        "Weak van der Waals interactions replace all covalent backbone bonds, making vitrimers identical to low-density polyethene films"
+                      ],
+                      h: "Contrast permanent irreversible cross-links against associative dynamic covalent exchange reactions that maintain network integrity during flow.",
+                      s: "Vitrimers break the classic thermoplastic–thermoset dichotomy: associative bond exchange maintains insoluble network integrity at service temperatures while permitting thermally triggered viscoelastic reshaping."
+                    },
+                    { id: 42, t: "Discontinuous Shear Thickening & Frictional Contact", g: "🧪",
+                      p: "Soft-matter rheologists tuning concentrated silica nanoparticle suspensions for impact dampers observe viscosity jumping three orders of magnitude above a critical shear stress, far exceeding purely hydrodynamic lubrication predictions. What microstructural transition governs discontinuous shear thickening?",
+                      o: [
+                        "Applied shear overcomes short-range repulsive stabilisation, driving direct interparticle frictional contacts and system-spanning force-chain jamming",
+                        "Shear stress induces rapid covalent condensation of silanol groups into permanent quartz blocks throughout the rheometer gap",
+                        "Evaporation of interstitial solvent during millisecond impacts dries the suspension into a brittle ceramic powder"
+                      ],
+                      h: "Distinguish mild hydrodynamic hydroclustering from stress-activated breakdown of repulsive barriers leading to frictional contact networks.",
+                      s: "Discontinuous shear thickening marks a reversible transition from lubricated hydrodynamic flow to load-bearing frictional contact networks once applied stress exceeds interparticle repulsion."
+                    },
+                    { id: 43, t: "Sabatier Principle & Catalytic Selectivity", g: "⚡",
+                      p: "Heterogeneous catalysis researchers screening transition metals for green ammonia synthesis find tungsten binds N₂ too tightly while silver barely adsorbs it, placing iron and ruthenium near the activity peak. Which competing thermodynamic constraint creates this 'volcano' optimum?",
+                      o: [
+                        "Sabatier balance requires intermediate chemisorption energy—strong enough to cleave N≡N bonds yet weak enough to permit product desorption",
+                        "Catalysts at the volcano peak alter overall reaction ΔG° positively, shifting equilibrium conversion past thermodynamic limits",
+                        "Silver and tungsten possess identical surface d-band centres, so only bulk metal density determines catalytic turnover frequency"
+                      ],
+                      h: "Weigh reactant activation (requiring exothermic chemisorption) against active-site poisoning (preventing product release).",
+                      s: "Under Sabatier's principle, optimal catalysts sit near the d-band compromise where reactant dissociation barriers and product desorption barriers are jointly minimised—without shifting equilibrium yield."
+                    },
+                    { id: 44, t: "Pickering Emulsions vs. Molecular Surfactants", g: "🧴",
+                      p: "Formulation chemists replacing synthetic surfactants with cellulose nanocrystals in food-grade emulsions achieve multi-year stability against coalescence despite minimal interfacial tension lowering. What thermodynamic barrier prevents solid-stabilised Pickering droplets from coalescing?",
+                      o: [
+                        "Detaching partially wetted nanoparticles from the oil-water interface carries a desorption energy orders of magnitude above k_BT, locking droplets sterically",
+                        "Cellulose nanocrystals dissolve equally into both oil and water phases, eliminating phase boundaries into a homogeneous microemulsion",
+                        "Nanocrystals freeze bulk oil droplets below room temperature by catalysing rapid triglyceride hydrogenation across the interface"
+                      ],
+                      h: "Evaluate the detachment energy ΔE = πr²γ_ow(1 − |cos θ|)² for a partially wetted colloidal particle trapped at a liquid-liquid boundary.",
+                      s: "Because interfacial detachment energy vastly exceeds thermal energy k_BT, Pickering nanoparticles adsorb quasi-irreversibly, forming a rigid steric armour against coalescence."
+                    },
+                    { id: 45, t: "Atmospheric Lifetimes, Spectral Windows & GWP*", g: "🌬️",
+                      p: "Climate policy analysts comparing Aotearoa biogenic methane (CH₄, lifetime ~12 years) against fossil CO₂ (centennial-to-millennial tail) debate using standard 100-year Global Warming Potential (GWP100) versus GWP*. What physical-chemistry asymmetry drives this methodological debate?",
+                      o: [
+                        "Short-lived CH₄ acts as a flow pollutant whose radiative forcing stabilises under steady emissions, whereas long-lived CO₂ accumulates as a stock",
+                        "Methane absorbs no infrared radiation inside Earth's atmospheric window because its tetrahedral symmetry prevents dipole-active bending vibrations",
+                        "Fossil CO₂ degrades completely via tropospheric hydroxyl radical oxidation within ten years, matching methane's atmospheric residence time"
+                      ],
+                      h: "Compare radiative efficiency and OH-driven atmospheric removal (~12 yr for CH₄) against carbon-cycle persistence (centuries for CO₂).",
+                      s: "Infrared-active CH₄ delivers strong near-term warming but clears rapidly via OH oxidation, whereas CO₂ accumulates cumulatively—making metric choice sensitive to warming-rate versus cumulative-stock objectives."
+                    }
+                ]
+            },
+            {
+                id: 10, stage: "Bloom", nzqcf: "NZQCF L9 • Research-Forefront Synthesis",
+                title: "10. Bloom: Validity, Toxicology & Co-Governance", icon: "🎓",
+                subject: "L9 Capstone • Peer Review & Te Tiriti", characterId: "svg-piwakawaka",
+                summary: "Resolved peer-review confounding and p-hacking, consequential LCA boundary trade-offs, unknown energetic hazard governance, non-monotonic endocrine toxicokinetics, and Te Tiriti o Waitangi catchment co-governance.",
+                qs: [
+                    { id: 46, t: "Confounding, Pseudoreplication & Peer-Review Validity", g: "📏",
+                      p: "Reviewing a manuscript claiming a novel biochar cuts stream nitrate by 40%, you notice treated trials used one downstream reach during dry summer baseflow while controls used an upstream reach during autumn rain, with 30 sub-samples per jar analysed as independent replicates. What fatal flaw invalidates causal inference?",
+                      o: [
+                        "Spatial-seasonal confounding coupled with pseudoreplication inflates statistical significance while preventing isolation of biochar's true causal effect",
+                        "Collecting 30 analytical sub-samples from a single vessel violates mass conservation by depleting dissolved nitrate before equilibrium",
+                        "Biochar adsorption kinetics require a minimum of five years of baseline monitoring before any inferential statistics apply"
+                      ],
+                      h: "Diagnose both the unblocked hydrological confounders (reach/season) and treating technical sub-samples as independent experimental units.",
+                      s: "Pseudoreplication manufactures illusory degrees of freedom (p-value inflation), while confounding treatment with season and reach destroys internal validity; a randomised blocked design is mandatory."
+                    },
+                    { id: 47, t: "Consequential LCA & System-Boundary Trade-Offs", g: "🌱",
+                      p: "A municipal sustainability audit recommends switching all takeaway packaging from recycled PET to bio-based PLA cups based solely on cradle-to-gate carbon footprints, ignoring Aotearoa's scarce industrial composting facilities and high marine persistence of PLA. Which LCA critique exposes this policy error?",
+                      o: [
+                        "Truncating system boundaries at cradle-to-gate omits real end-of-life infrastructure, landfill methane, and marine persistence—requiring cradle-to-grave consequential LCA",
+                        "Renewable plant feedstocks guarantee net-negative lifecycle emissions regardless of agricultural fertiliser N₂O or landfill disposal pathways",
+                        "Recycled petroleum polymers always carry zero environmental footprint because secondary mechanical recycling requires no thermal energy"
+                      ],
+                      h: "Interrogate how system-boundary selection (cradle-to-gate vs. cradle-to-grave) and local waste infrastructure flip environmental rankings.",
+                      s: "Cradle-to-gate metrics hide end-of-life leakage and infrastructure mismatches; rigorous consequential LCA integrates agricultural inputs, local recovery streams, reuse, and receiving-environment degradation."
+                    },
+                    { id: 48, t: "Energetic Peroxide Hazards & GHS Governance", g: "🥽",
+                      p: "During a university laboratory decommissioning, researchers uncover an aged, unlabelled amber bottle bearing crystalline crust around the cap inside an ether-solvent cabinet. A colleague suggests opening it inside a fume hood to run an FTIR drop test. Why is this intervention unacceptable?",
+                      o: [
+                        "Aged ethereal solvents form shock- and friction-sensitive organic peroxides; twisting the crusted cap can detonate—requiring immediate isolation and specialist disposal",
+                        "Fume-hood airflow oxidises aged organic solvents instantaneously into toxic chlorine gas upon exposure to ambient fluorescent lighting",
+                        "FTIR spectroscopy destroys volatile unknown samples without yielding diagnostic functional-group frequencies below 4000 cm⁻¹"
+                      ],
+                      h: "Evaluate the specific chemical hazard of crystalline residues around caps in aged ether cabinets under GHS/SDS laboratory governance.",
+                      s: "Crystalline crusts on aged ethers signal potentially explosive organic peroxides; touching or unscrewing the cap risks severe detonation, demanding area isolation and trained hazmat remediation."
+                    },
+                    { id: 49, t: "Non-Monotonic Dose-Response & Bioaccumulation", g: "🧠",
+                      p: "In evaluating trace PFAS and endocrine-active leachates in Aotearoa groundwater, a consultant claims that because concentrations sit well below acute LD₅₀ values, ecological risk is negligible—contrasting them with toxic native karaka alkaloids. Which modern toxicological lens challenges this reductive claim?",
+                      o: [
+                        "Persistent bioaccumulative compounds and endocrine disruptors can exhibit chronic low-dose non-monotonic effects decoupled from acute LD₅₀ thresholds",
+                        "Synthetic fluorochemicals are intrinsically toxic at any dilution whereas natural plant alkaloids pose zero risk across all exposure routes",
+                        "Acute LD₅₀ benchmarks accurately predict multigenerational chronic receptor disruption whenever concentrations remain in the parts-per-billion range"
+                      ],
+                      h: "Separate acute lethality (LD₅₀) from chronic toxicokinetics, trophic biomagnification, and non-monotonic hormone-receptor signalling.",
+                      s: "Acute LD₅₀ fails to capture persistent bioaccumulation or non-monotonic endocrine disruption; rigorous hazard assessment integrates exposure pathways, half-life, speciation, and chronic sub-lethal endpoints."
+                    },
+                    { id: 50, t: "Catchment Biogeochemistry & Te Tiriti Co-Governance", g: "🎓",
+                      p: "Following intensive land-use shifts, an estuary shows recurrent hypoxia, elevated dissolved reactive phosphorus, and declining mahinga kai. Integrating analytical biogeochemistry with mātauranga Māori under Te Tiriti o Waitangi co-governance, which framework sustains resilient remediation?",
+                      o: [
+                        "Co-design long-term nutrient-flux monitoring and riparian wetland restoration with mana whenua, pairing chemical speciation data with cultural health indicators",
+                        "Rely exclusively on continuous alum dosing to precipitate phosphate while excluding local ecological histories as non-quantitative noise",
+                        "Prioritise laboratory water-clarity targets alone while treating intertidal mahinga kai health as unrelated to catchment biogeochemistry"
+                      ],
+                      h: "Weigh symptom-masking chemical dosing and single-lens metrics against systems-level biogeochemical restoration co-governed with mana whenua.",
+                      s: "Tino pai rawa atu. Pairing rigorous nutrient-speciation telemetry with mātauranga Māori indicators and wetland denitrification under genuine Te Tiriti partnership restores systemic ecological mauri."
+                    }
+                ]
+            }
+        ];
+
+        // Runtime Hydration: Preserves canonical levelsData schema with exact-match correctAnswer and zero duplicate prose bloat
+        const levelsData = rawSeminars.map(s => ({
+            id: s.id,
+            stage: s.stage,
+            nzqcf: s.nzqcf,
+            title: s.title,
+            icon: s.icon,
+            subject: s.subject,
+            characterId: s.characterId,
+            levelSummary: s.summary,
+            questions: s.qs.map(q => ({
+                conceptId: q.id,
+                conceptTitle: q.t,
+                instruction: q.p,
+                visualHTML: `<div class="visual-glyph">${q.g}</div>`,
+                options: q.o,
+                correctAnswer: q.o[0],
+                hint: q.h,
+                successMsg: q.s
+            }))
+        }));
+
+        const TOTAL_CONCEPTS = levelsData.reduce((sum, l) => sum + l.questions.length, 0);
+
+        /* =====================================================================
+           6. RESTRAINED MONOGRAPH PARTICLES & HONEST THREE-STATE MARKERS
+           ===================================================================== */
+        function burstMonographParticles(x, y) {
+            const tokens = ['✦', '◈', '◇', '•', '✧'];
+            const colors = ['#0f172a', '#0d9488', '#b45309', '#475569'];
+            for (let i = 0; i < 14; i++) {
+                const p = document.createElement('div');
+                p.textContent = tokens[Math.floor(Math.random() * tokens.length)];
+                p.className = 'particle text-base sm:text-xl';
+                p.style.color = colors[i % colors.length];
+                p.style.left = `${x}px`;
+                p.style.top = `${y}px`;
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 50 + Math.random() * 95;
+                p.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * dist}px)`);
+                p.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * dist}px)`);
+                p.style.setProperty('--rot', `${Math.random() * 180 - 90}deg`);
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 880);
+            }
+        }
+
+        function renderProgressMarkers(level) {
+            const container = document.getElementById('level-progress');
+            if (!container || !level) return;
+            container.innerHTML = '';
+            level.questions.forEach((q, idx) => {
+                const span = document.createElement('span');
+                const isMastered = idx < GameState.currentQuestionIndex || GameState.completedConcepts.has(q.conceptId);
+                const isActive = idx === GameState.currentQuestionIndex && !isMastered;
+                span.textContent = isMastered || isActive ? '◆' : '◇';
+                span.className = `text-[11px] sm:text-sm font-bold ${isMastered ? 'marker-mastered' : isActive ? 'marker-active' : 'marker-empty'}`;
+                span.setAttribute('aria-label', isMastered ? `Vignette ${idx + 1} synthesised` : isActive ? `Vignette ${idx + 1} active` : `Vignette ${idx + 1} pending`);
+                container.appendChild(span);
+            });
+        }
+
+        function showFieldClueBanner(type, text, isFinalQuestion = false) {
+            const banner = document.getElementById('field-clue-banner');
+            const icon = document.getElementById('feedback-icon');
+            const label = document.getElementById('feedback-label');
+            const body = document.getElementById('feedback-text');
+            const actionRow = document.getElementById('feedback-action-row');
+            const nextBtn = document.getElementById('btn-continue-question');
+            if (!banner || !icon || !label || !body) return;
+
+            GameState.activeFeedbackText = text;
+            body.textContent = text;
+            updateAutoReadUI();
+
+            if (type === 'success') {
+                banner.className = 'w-full mb-4 rounded-2xl p-3.5 sm:p-5 text-left shadow-sm border-2 bg-teal-50/90 border-teal-700 text-slate-900 transition-all duration-300';
+                icon.textContent = '✓';
+                icon.className = 'text-base sm:text-xl shrink-0 mt-0.5 font-extrabold text-teal-700';
+                label.className = 'text-xs font-extrabold uppercase tracking-wider text-teal-800';
+                label.textContent = 'Scholarly Synthesis • Peer Verification';
+                if (actionRow && nextBtn) {
+                    nextBtn.textContent = isFinalQuestion ? 'Conclude Seminar →' : 'Continue →';
+                    actionRow.classList.remove('hidden');
+                }
+            } else {
+                banner.className = 'w-full mb-4 rounded-2xl p-3.5 sm:p-5 text-left shadow-sm border-2 bg-amber-50/95 border-amber-700/80 text-slate-900 transition-all duration-300';
+                icon.textContent = '◈';
+                icon.className = 'text-base sm:text-xl shrink-0 mt-0.5 font-extrabold text-amber-700';
+                label.className = 'text-xs font-extrabold uppercase tracking-wider text-amber-900';
+                label.textContent = 'Methodological Critique • Re-examine Assumption';
+                if (actionRow) actionRow.classList.add('hidden');
+            }
+            banner.classList.remove('hidden');
+        }
+
+        function updateHubProgressText() {
+            const mastered = GameState.completedConcepts.size;
+            const el = document.getElementById('hub-progress-text');
+            if (!el) return;
+            el.textContent = GameState.qaUnlockAll
+                ? `QA Mode: All ${levelsData.length} Seminars Unlocked (${mastered}/${TOTAL_CONCEPTS} Synthesised)`
+                : `Progress: Seminar ${GameState.unlockedLevel} of ${levelsData.length} Unlocked (${mastered}/${TOTAL_CONCEPTS} Synthesised)`;
+        }
+
+        function renderHub() {
+            updateHubProgressText();
+            const qaBtn = document.getElementById('btn-qa-unlock');
+            if (qaBtn) {
+                if (GameState.qaUnlockAll) {
+                    qaBtn.textContent = '🔓 All 10 Unlocked';
+                    qaBtn.className = 'game-btn px-3 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold border-2 border-teal-500';
+                } else {
+                    qaBtn.textContent = '🔓 QA Unlock All';
+                    qaBtn.className = 'game-btn px-3 py-1 rounded-full bg-white hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold border-2 border-slate-300';
+                }
+            }
+
+            const container = document.getElementById('map-nodes');
+            container.innerHTML = '';
+
+            levelsData.forEach(level => {
+                const isLocked = !GameState.qaUnlockAll && level.id > GameState.unlockedLevel;
+                const isCompleted = GameState.completedLevels.has(level.id);
+                const masteredInStage = level.questions.filter(q => GameState.completedConcepts.has(q.conceptId)).length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `game-btn p-4 sm:p-5 rounded-2xl border-2 text-left flex items-center gap-3.5 w-full ${
+                    isLocked
+                        ? 'bg-slate-200/80 border-slate-200 level-locked text-slate-400'
+                        : isCompleted
+                            ? 'bg-teal-50/80 border-teal-700 hover:bg-teal-50 shadow-sm'
+                            : 'bg-white border-slate-200 hover:border-teal-600 hover:bg-slate-50/70 shadow-sm'
+                }`;
+
+                const iconDiv = document.createElement('div');
+                iconDiv.className = 'text-2xl sm:text-3xl shrink-0';
+                iconDiv.textContent = isLocked ? '🔒' : level.icon;
+
+                const textWrap = document.createElement('div');
+                textWrap.className = 'flex-1 min-w-0';
+
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'heading-serif text-sm sm:text-base text-slate-900 leading-snug';
+                titleDiv.textContent = level.title;
+
+                const subDiv = document.createElement('div');
+                subDiv.className = `text-[11px] sm:text-xs font-bold uppercase tracking-wider mt-0.5 ${isLocked ? 'text-slate-400' : 'text-teal-800'}`;
+                subDiv.textContent = level.subject;
+
+                textWrap.appendChild(titleDiv);
+                textWrap.appendChild(subDiv);
+
+                const statusWrap = document.createElement('div');
+                statusWrap.className = 'shrink-0 flex flex-col items-end gap-1';
+
+                const badge = document.createElement('span');
+                if (isCompleted) {
+                    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-700 text-white';
+                    badge.textContent = '✓ Synthesised';
+                } else if (isLocked) {
+                    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-300 text-slate-600';
+                    badge.textContent = 'Locked';
+                } else {
+                    badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300';
+                    badge.textContent = level.stage;
+                }
+                statusWrap.appendChild(badge);
+
+                if (!isLocked) {
+                    const countSpan = document.createElement('span');
+                    countSpan.className = 'text-[11px] font-bold text-slate-500';
+                    countSpan.textContent = `${masteredInStage} / ${level.questions.length}`;
+                    statusWrap.appendChild(countSpan);
+                }
+
+                btn.appendChild(iconDiv);
+                btn.appendChild(textWrap);
+                btn.appendChild(statusWrap);
+
+                if (!isLocked) {
+                    btn.addEventListener('click', () => {
+                        if (GameState.isTransitioning) return;
+                        SoundManager.playClick(btn);
+                        transitionToLevel(level, false);
+                    });
+                }
+                container.appendChild(btn);
+            });
+        }
+
+        /* =====================================================================
+           7. SEMINAR PLAY ENGINE & IDEMPOTENT SYNTHESIS TRANSITION
+           ===================================================================== */
+        function transitionToLevel(level, isNextQuestion = false) {
+            if (GameState.isTransitioning) return;
+            clearAllTrackedTimers();
+            SpeechEngine.stop();
+            dismissCompletionModalsImmediate();
+            hideFieldClueBanner();
+
+            GameState.isTransitioning = true;
+            const loader = document.getElementById('loading-overlay');
+            const loadText = document.getElementById('loading-text');
+            if (loadText) {
+                loadText.textContent = isNextQuestion
+                    ? `Loading Concept #${level.questions[GameState.currentQuestionIndex].conceptId}…`
+                    : `Entering ${level.title}…`;
+            }
+            if (loader) {
+                loader.classList.remove('hidden');
+                loader.classList.add('flex', 'pointer-events-auto');
+                GameState.loadingFadeTimer = setTimeout(() => {
+                    GameState.loadingFadeTimer = null;
+                    loader.classList.remove('opacity-0');
+                }, 10);
+            }
+            GameState.levelTransitionTimer = setTimeout(() => {
+                GameState.levelTransitionTimer = null;
+                loadLevel(level, isNextQuestion);
+            }, 260);
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            clearAllTrackedTimers();
+            hideLoadingOverlayImmediate();
+            SpeechEngine.stop();
+
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            GameState.hasMasteredCurrentQuestion = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+            GameState.isTransitioning = false;
+            hideFieldClueBanner();
+
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            renderProgressMarkers(level);
+
+            document.getElementById('concept-badge').textContent = `Concept #${currentQ.conceptId} • ${currentQ.conceptTitle} (${level.nzqcf})`;
+            document.getElementById('level-q-counter').textContent = `Vignette ${GameState.currentQuestionIndex + 1} / ${level.questions.length}`;
+            document.getElementById('level-instruction').textContent = currentQ.instruction;
+            document.getElementById('level-visual').innerHTML = currentQ.visualHTML;
+
+            const charEl = document.getElementById('level-character');
+            if (level.characterId === 'svg-tui-flagship') {
+                charEl.innerHTML = getScopedTuiSvg('level-tui', 'level-tui', 'w-20 h-20 sm:w-28 sm:h-28 drop-shadow-md');
+            } else if (level.characterId === 'svg-kereru-flagship') {
+                charEl.innerHTML = getScopedKereruSvg('level-kereru', 'level-kereru', 'w-20 h-20 sm:w-28 sm:h-28 drop-shadow-md');
+            } else {
+                const tpl = document.getElementById(level.characterId);
+                charEl.innerHTML = tpl ? tpl.innerHTML : '';
+            }
+            charEl.className = 'z-10 animate-composed';
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.innerHTML = '';
+
+            const optionLetters = ['A', 'B', 'C'];
+            const shuffledOptions = shuffleArray(currentQ.options);
+
+            shuffledOptions.forEach((optText, idx) => {
+                const letter = optionLetters[idx] || String(idx + 1);
+                const cardWrapper = document.createElement('div');
+                cardWrapper.className = 'option-card-row game-btn bg-white hover:bg-slate-50 border-slate-300 hover:border-teal-600 text-slate-900 rounded-2xl border-2 w-full shadow-sm flex items-stretch overflow-hidden transition-all duration-200';
+
+                const answerBtn = document.createElement('button');
+                answerBtn.type = 'button';
+                answerBtn.setAttribute('data-silent-click', 'true');
+                answerBtn.className = 'option-answer-btn flex-1 text-left font-medium text-sm sm:text-[15px] min-h-[72px] sm:min-h-[80px] whitespace-normal break-words py-3 px-3.5 sm:py-3.5 sm:px-4 leading-snug flex items-center gap-3 focus:outline-none rounded-l-xl transition-all duration-200';
+
+                const letterBadge = document.createElement('span');
+                letterBadge.className = 'option-letter-badge shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-100 text-slate-900 border-2 border-slate-300 font-extrabold text-xs sm:text-sm flex items-center justify-center';
+                letterBadge.textContent = letter;
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'flex-1 min-w-0';
+                textSpan.textContent = optText;
+
+                answerBtn.appendChild(letterBadge);
+                answerBtn.appendChild(textSpan);
+                answerBtn.addEventListener('click', () => checkAnswer(optText, level, cardWrapper));
+
+                const listenBtn = document.createElement('button');
+                listenBtn.type = 'button';
+                listenBtn.setAttribute('data-silent-click', 'true');
+                listenBtn.className = 'option-tts-btn shrink-0 w-11 sm:w-12 bg-slate-50 hover:bg-teal-50 border-l-2 border-slate-200 flex items-center justify-center text-sm sm:text-base text-slate-800 focus:outline-none';
+                listenBtn.setAttribute('aria-label', `Listen to Option ${letter}`);
+                listenBtn.title = `Listen or stop Option ${letter}`;
+                listenBtn.textContent = '🔊';
+                listenBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (GameState.isTransitioning) return;
+                    SpeechEngine.toggleSpeak(`Option ${letter}. ${optText}`, answerBtn, `opt-${currentQ.conceptId}-${idx}`);
+                });
+
+                cardWrapper.appendChild(answerBtn);
+                cardWrapper.appendChild(listenBtn);
+                optionsContainer.appendChild(cardWrapper);
+            });
+
+            document.getElementById('level-playarea').scrollTop = 0;
+
+            // Sweller Transient Information Rule: Silent load when autoRead === false
+            if (GameState.autoRead) {
+                const box = document.getElementById('instruction-box');
+                GameState.autoReadTimer = setTimeout(() => {
+                    GameState.autoReadTimer = null;
+                    if (GameState.currentScreen === 'level' && !GameState.isTransitioning && GameState.currentLevelObj === level && GameState.autoRead) {
+                        SpeechEngine.speak(currentQ.instruction, box, `prompt-${currentQ.conceptId}`);
+                    }
+                }, 240);
+            }
+        }
+
+        function checkAnswer(selected, level, cardWrapper) {
+            if (GameState.hasMasteredCurrentQuestion || GameState.isTransitioning) return;
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const allRows = document.querySelectorAll('#level-options .option-card-row');
+            const allAnswerBtns = document.querySelectorAll('#level-options .option-answer-btn');
+
+            if (selected === currentQ.correctAnswer) {
+                GameState.hasMasteredCurrentQuestion = true;
+                GameState.completedConcepts.add(currentQ.conceptId);
+                renderProgressMarkers(level);
+
+                SoundManager.playSuccess();
+                allAnswerBtns.forEach(b => { b.disabled = true; });
+                allRows.forEach(row => { if (row !== cardWrapper) row.classList.add('opacity-50'); });
+
+                cardWrapper.className = 'option-card-row game-btn bg-teal-700 border-teal-800 text-white rounded-2xl border-2 w-full shadow-md flex items-stretch overflow-hidden transition-all duration-300';
+                const badge = cardWrapper.querySelector('.option-letter-badge');
+                if (badge) badge.className = 'option-letter-badge shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-900 text-teal-100 border-2 border-teal-300 font-extrabold text-xs sm:text-sm flex items-center justify-center';
+
+                const rect = cardWrapper.getBoundingClientRect();
+                burstMonographParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-composed', 'error-shake');
+                charEl.classList.add('animate-lock-in');
+
+                const isFinalQ = GameState.currentQuestionIndex >= level.questions.length - 1;
+                showFieldClueBanner('success', currentQ.successMsg, isFinalQ);
+
+                if (GameState.autoRead) {
+                    const banner = document.getElementById('field-clue-banner');
+                    SpeechEngine.speak(currentQ.successMsg, banner, `synthesis-${currentQ.conceptId}`, () => {
+                        if (GameState.autoRead && GameState.hasMasteredCurrentQuestion && !GameState.hasAdvancedCurrentQuestion && !GameState.isTransitioning) {
+                            GameState.autoAdvanceTimer = setTimeout(() => {
+                                GameState.autoAdvanceTimer = null;
+                                advanceFromCurrentQuestion();
+                            }, 450);
+                        }
+                    });
+                }
+                document.getElementById('level-playarea').scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                SoundManager.playError();
+                const originalClass = cardWrapper.className;
+                cardWrapper.className = 'option-card-row game-btn bg-amber-700 border-amber-800 text-white rounded-2xl border-2 w-full shadow-sm flex items-stretch overflow-hidden';
+                scheduleTimer(() => {
+                    if (!GameState.hasMasteredCurrentQuestion && !GameState.isTransitioning) cardWrapper.className = originalClass;
+                }, 620);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-composed', 'error-shake');
+                void charEl.offsetWidth;
+                charEl.classList.add('error-shake');
+                scheduleTimer(() => {
+                    charEl.classList.remove('error-shake');
+                    if (!GameState.hasMasteredCurrentQuestion && !GameState.isTransitioning) charEl.classList.add('animate-composed');
+                }, 360);
+
+                showFieldClueBanner('critique', currentQ.hint, false);
+                if (GameState.autoRead) {
+                    const banner = document.getElementById('field-clue-banner');
+                    SpeechEngine.speak(`Methodological critique: ${currentQ.hint}`, banner, `hint-${currentQ.conceptId}`);
+                }
+            }
+        }
+
+        function advanceFromCurrentQuestion() {
+            const level = GameState.currentLevelObj;
+            if (!level || !GameState.hasMasteredCurrentQuestion || GameState.hasAdvancedCurrentQuestion || GameState.isTransitioning) return;
+            GameState.hasAdvancedCurrentQuestion = true;
+            SpeechEngine.stop();
+
+            if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                GameState.currentQuestionIndex++;
+                transitionToLevel(level, true);
+            } else {
+                GameState.completedLevels.add(level.id);
+                if (GameState.unlockedLevel === level.id && level.id < levelsData.length) GameState.unlockedLevel++;
+
+                if (level.id === levelsData.length) {
+                    document.getElementById('modal-finale').classList.remove('hidden');
+                    scheduleTimer(() => document.getElementById('finale-box').classList.remove('scale-95'), 10);
+                    if (GameState.autoRead) {
+                        SpeechEngine.speak("Me he korokoro tūī. Tino pai rawa atu. You completed all 50 postgraduate chemistry seminars across Aotearoa.", null, 'finale-msg');
+                    }
+                } else {
+                    document.getElementById('success-title').textContent = `Seminar ${level.id} Synthesised`;
+                    document.getElementById('success-msg').textContent = level.levelSummary;
+                    document.getElementById('modal-success').classList.remove('hidden');
+                    scheduleTimer(() => document.getElementById('success-box').classList.remove('scale-95'), 10);
+                    if (GameState.autoRead) {
+                        SpeechEngine.speak(`Seminar ${level.id} synthesised. ${level.levelSummary}`, null, `seminar-complete-${level.id}`);
+                    }
+                }
+            }
+        }
+
+        function toggleAutoReadMode() {
+            if (GameState.isTransitioning) return;
+            GameState.autoRead = !GameState.autoRead;
+            updateAutoReadUI();
+            if (GameState.autoRead) {
+                previewActivePrompt();
+            } else {
+                SpeechEngine.stop();
+            }
+        }
+
+        function returnToHub() {
+            clearAllTrackedTimers();
+            hideLoadingOverlayImmediate();
+            hideFieldClueBanner();
+            dismissCompletionModalsImmediate();
+            SpeechEngine.stop();
+
+            GameState.currentScreen = 'hub';
+            GameState.hasMasteredCurrentQuestion = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+            GameState.isTransitioning = false;
+
+            document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+            document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+            renderHub();
+        }
+
+        function restartJourneyAndResetQa() {
+            clearAllTrackedTimers();
+            hideLoadingOverlayImmediate();
+            hideFieldClueBanner();
+            dismissCompletionModalsImmediate();
+            SpeechEngine.stop();
+
+            GameState.unlockedLevel = 1;
+            resetQaUnlockButton();
+            GameState.completedLevels.clear();
+            GameState.completedConcepts.clear();
+            GameState.currentLevelObj = null;
+            GameState.currentQuestionIndex = 0;
+            GameState.hasMasteredCurrentQuestion = false;
+            GameState.hasAdvancedCurrentQuestion = false;
+            GameState.isTransitioning = false;
+            returnToHub();
+        }
+
+        function closeEducatorModal(playClickSound = true) {
+            if (playClickSound) SoundManager.playClick();
+            SpeechEngine.stop();
+            const box = document.getElementById('educator-box');
+            const modal = document.getElementById('modal-educator');
+            if (box) box.classList.add('scale-95');
+            scheduleTimer(() => { if (modal) modal.classList.add('hidden'); }, 180);
+        }
+
+        /* =====================================================================
+           8. SINGLE-BIND INITIALISATION (ZERO DUPLICATES, ACCESSIBILITY)
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            const hubMini = document.getElementById('hub-tui-mini');
+            if (hubMini) hubMini.innerHTML = getScopedTuiSvg('mini-tui', 'hub-tui-mini-svg', 'w-16 h-16 sm:w-20 sm:h-20 drop-shadow-sm');
+            const finaleMount = document.getElementById('finale-tui-mount');
+            if (finaleMount) finaleMount.innerHTML = getScopedTuiSvg('finale-tui', 'finale-tui', 'w-24 h-24 sm:w-32 sm:h-32 drop-shadow-lg');
+
+            document.getElementById('btn-qa-unlock').addEventListener('click', (e) => {
+                if (GameState.isTransitioning) return;
+                SoundManager.playClick(e.currentTarget);
+                GameState.qaUnlockAll = !GameState.qaUnlockAll;
+                renderHub();
+            });
+
+            // Unblocked Back to Index (bypasses isTransitioning)
+            document.getElementById('btn-back').addEventListener('click', (e) => {
+                SoundManager.playClick(e.currentTarget);
+                returnToHub();
+            });
+
+            document.getElementById('btn-continue-question').addEventListener('click', (e) => {
+                if (GameState.isTransitioning) return;
+                SoundManager.playClick(e.currentTarget);
+                advanceFromCurrentQuestion();
+            });
+
+            document.getElementById('btn-listen-feedback').addEventListener('click', () => {
+                if (!GameState.activeFeedbackText || GameState.isTransitioning) return;
+                SpeechEngine.toggleSpeak(GameState.activeFeedbackText, document.getElementById('field-clue-banner'), 'active-feedback');
+            });
+
+            document.getElementById('btn-next-level').addEventListener('click', (e) => {
+                if (GameState.isTransitioning) return;
+                SoundManager.playClick(e.currentTarget);
+                SpeechEngine.stop();
+                dismissCompletionModalsImmediate();
+                const nextId = GameState.currentLevelObj ? GameState.currentLevelObj.id + 1 : 1;
+                const nextLevel = levelsData.find(l => l.id === nextId);
+                if (nextLevel) scheduleTimer(() => transitionToLevel(nextLevel, false), 140);
+                else scheduleTimer(returnToHub, 140);
+            });
+
+            document.getElementById('btn-return-hub').addEventListener('click', (e) => {
+                SoundManager.playClick(e.currentTarget);
+                returnToHub();
+            });
+
+            document.getElementById('btn-explore-map').addEventListener('click', (e) => {
+                SoundManager.playClick(e.currentTarget);
+                returnToHub();
+            });
+
+            document.getElementById('btn-restart').addEventListener('click', (e) => {
+                SoundManager.playClick(e.currentTarget);
+                restartJourneyAndResetQa();
+            });
+
+            const toggleCurrentPromptSpeech = () => {
+                if (GameState.isTransitioning) return;
+                if (SpeechEngine.isSpeaking) { SpeechEngine.stop(); return; }
+                if (GameState.currentScreen === 'hub') {
+                    SpeechEngine.speak(document.getElementById('hub-instruction').textContent, null, 'hub-prompt');
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    const q = GameState.currentLevelObj.questions[GameState.currentQuestionIndex];
+                    SpeechEngine.speak(q.instruction, document.getElementById('instruction-box'), `prompt-${q.conceptId}`);
+                }
+            };
+
+            document.getElementById('btn-speech').addEventListener('click', toggleCurrentPromptSpeech);
+            const instructionBox = document.getElementById('instruction-box');
+            instructionBox.addEventListener('click', toggleCurrentPromptSpeech);
+            instructionBox.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCurrentPromptSpeech(); }
+            });
+
+            document.getElementById('btn-autoread').addEventListener('click', toggleAutoReadMode);
+            document.getElementById('btn-autoread-modal-toggle').addEventListener('click', toggleAutoReadMode);
+
+            document.getElementById('btn-speed').addEventListener('click', () => {
+                const idx = SPEED_PROFILES.findIndex(p => Math.abs(p.rate - GameState.speechRate) < 0.01);
+                const nextProfile = SPEED_PROFILES[(idx + 1) % SPEED_PROFILES.length];
+                syncSpeedControls(nextProfile.rate, !GameState.isTransitioning);
+            });
+
+            document.getElementById('speed-select').addEventListener('change', (e) => {
+                syncSpeedControls(parseFloat(e.target.value), false);
+            });
+
+            document.getElementById('voice-select').addEventListener('change', (e) => {
+                GameState.selectedVoiceURI = e.target.value;
+                SpeechEngine.activeVoice = SpeechEngine.rankedVoices.find(v => v.voiceURI === e.target.value) || SpeechEngine.activeVoice;
+                SpeechEngine.updateVoiceBadge();
+            });
+
+            document.getElementById('btn-test-voice').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                SpeechEngine.toggleSpeak(
+                    "Kia ora. Welcome to Tūī's Advanced Chemistry Journey for He Tohu Paerua across Aotearoa, integrating ΔG° = ΔH° − TΔS°, CO₃²⁻ + H₃O⁺ ⇌ HCO₃⁻ + H₂O ocean equilibria, mātauranga Māori, and Te Tiriti o Waitangi co-governance. Tino pai.",
+                    null,
+                    'test-voice-sample'
+                );
+            });
+
+            document.getElementById('btn-educator').addEventListener('click', (e) => {
+                if (GameState.isTransitioning) return;
+                SoundManager.playClick(e.currentTarget);
+                SpeechEngine.stop();
+                SpeechEngine.loadVoices();
+                updateAutoReadUI();
+                const speedSel = document.getElementById('speed-select');
+                if (speedSel) speedSel.value = GameState.speechRate.toFixed(2);
+                document.getElementById('modal-educator').classList.remove('hidden');
+                scheduleTimer(() => document.getElementById('educator-box').classList.remove('scale-95'), 10);
+            });
+
+            document.getElementById('btn-close-educator').addEventListener('click', () => closeEducatorModal(true));
+            document.getElementById('btn-close-educator-x').addEventListener('click', () => closeEducatorModal(true));
+            document.getElementById('modal-educator').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) closeEducatorModal(false);
+            });
+
+            document.getElementById('btn-music').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                SoundManager.toggleMusic();
+            });
+            document.getElementById('btn-sfx').addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                SoundManager.toggleSfx();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                const eduModal = document.getElementById('modal-educator');
+                const eduOpen = eduModal && !eduModal.classList.contains('hidden');
+                if (e.key === 'Escape' && eduOpen) { e.preventDefault(); closeEducatorModal(false); return; }
+
+                if (e.key === 'Enter' && !eduOpen && GameState.currentScreen === 'level' && GameState.hasMasteredCurrentQuestion && !GameState.hasAdvancedCurrentQuestion && !GameState.isTransitioning) {
+                    const active = document.activeElement;
+                    const tag = active ? active.tagName : '';
+                    const role = active ? active.getAttribute('role') : '';
+                    if (!['BUTTON', 'SELECT', 'A', 'INPUT'].includes(tag) && role !== 'button') {
+                        e.preventDefault();
+                        SoundManager.playClick();
+                        advanceFromCurrentQuestion();
+                    }
+                }
+            });
+
+            syncSpeedControls(1.08, false);
+            updateAutoReadUI();
+            SpeechEngine.loadVoices();
+            renderHub();
+        });
+    </script>
+</body>
+</html>
